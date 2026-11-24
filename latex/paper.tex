@@ -1,0 +1,255 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[letterpaper,margin=22mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{mathpazo}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{29, 78, 216}
+\definecolor{navy}{RGB}{15, 23, 42}
+\definecolor{muted}{RGB}{71, 85, 105}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Dynamical Systems: The Magnus Effect},
+  pdfauthor={Shawn Inte}
+}
+
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Dynamical Systems: The Magnus Effect}
+\rhead{\small Shawn Inte}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\title{Dynamical Systems: The Magnus Effect\\[4pt]}
+
+\author{Shawn Inte}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Idk maybe ill make it the same as the intro lol, also the figures were from gemini, i used RK-4 for the integration solver technique. The stability analysis was done with some help from gemini as well, but all the math is correct.
+\end{abstract}
+
+\section{Introduction}
+Suppose you kick a soccer ball twice with the same initial velocity, first without spin and then with backspin. If each ball could keep falling, what velocity would it approach? How much of that change do we see before the ball lands? Using Newton's laws of motion and writing them as a pair of first-order differential equations, we analyze their fixed points, vector fields and phase portraits to understand the question, \emph{how does the Magnus effect alter the qualitative dynamics of projectile motion under quadratic drag?}
+
+\section{Setup: Quick Review of Projectile Motion}
+Let $x$ measure distance to the right and $y$ measure height. The two components of velocity are $v_x=\dot x$ and $v_y=\dot y$, where a dot means a derivative with respect to time. The speed is their combined magnitude,
+\[
+ v=\sqrt{v_x^2+v_y^2}.
+\]
+In the \emph{velocity phase plane}, each point describes one instant of motion. Throughout this paper we use the point $(20,0)$. This tells us that the ball is moving to the right at $20\,\mathrm{m/s}$ with zero vertical velocity. An arrow at that point tells us how these two velocities change next with components: $\dot v_x$ and $\dot v_y$.
+
+\subsection*{From quadratic drag to two equations}
+For simplicity, we assume still air, constant downward gravity, and motion in a vertical plane. Gravity contributes the acceleration $(0,-g)$. We write the drag acceleration as $-cv(v_x,v_y)$, where $c>0$~\cite{taylor2005}. The minus sign makes drag oppose motion and its magnitude is $cv\cdot v=cv^2$, yielding the desired \emph{quadratic drag} term.
+
+Multiplying through by $-cv$ and adding gravity gives
+\[
+ (\dot v_x,\dot v_y)=(0,-g)+(-cvv_x,-cvv_y).
+\]
+Reading the two components separately, we obtain
+\begin{equation}\label{eq:drag_4d}
+ \boxed{\begin{aligned}\dot v_x&=-cvv_x,\\ \dot v_y&=-g-cvv_y.\end{aligned}}
+ \qquad v=\sqrt{v_x^2+v_y^2}.
+\end{equation}
+
+Observe that we can calculate both derivatives from $(v_x,v_y)$ alone, making the velocity equations an \emph{autonomous two-dimensional system}. Furthermore, the system is nonlinear because the factor $v$ changes with the state.
+
+If we take the point $(20,0)$, substituting $v=20$ gives the arrow $(-400c,-g)$. The next point in the velocity plane lies to the left and below $(20,0)$. In physical space, the ball is still moving right: its positive horizontal velocity is getting smaller.
+
+\section{Where does the velocity settle without spin?}
+To find the fixed points for $(v_x^*,v_y^*)$, we set both derivatives in \eqref{eq:drag_4d} to zero. At rest, gravity gives $\dot v_y=-g$, so the equilibrium speed must be positive. Since $c>0$ and $v>0$, the horizontal equation $0=-cvv_x$ forces $v_x^*=0$.
+
+With $v_x=0$, the speed becomes $|v_y|$, and the vertical equation yields:
+\[0=-g-c|v_y|v_y\]
+ To balance gravity, the drag term must be positive, so $v_y<0$. Substituting $|v_y|=-v_y$ gives
+\[
+ 0=-g+cv_y^2 \quad\Longrightarrow\quad v_y^2=\frac{g}{c}
+ \quad\Longrightarrow\quad v_y^*=-\sqrt{\frac{g}{c}}.
+\]
+Thus by taking $v_T=\sqrt{g/c}$, we observe that the only equilibrium is $(0,-v_T)$. Now if we assume a standard soccer ball (mass $M=0.43\,\mathrm{kg}$, radius $r=0.11\,\mathrm{m}$, cross-sectional area $A=\pi r^2$, air density $\rho=1.225\,\mathrm{kg/m^3}$, and drag coefficient $C_D=0.25$).
+The drag parameter becomes 
+\[c=\rho C_D A/(2M)=0.01354\,\mathrm{m^{-1}}\]
+Since $g=9.81\,\mathrm{m/s^2}$, the equilibrium $v_T$ yields: $(0,-26.9)\,\mathrm{m/s}$ to one decimal place. Thus, a ball at this velocity keeps falling at a constant speed.
+
+\subsection*{Which way do nearby velocities move?}
+A positive $v_x$ gives $\dot v_x<0$, and a negative $v_x$ gives $\dot v_x>0$. On either side of the vertical axis the arrows point toward it. On the axis, consider a ball already falling. If it falls more slowly than $v_T$, then $cv_y^2<g$ and $\dot v_y<0$, so it speeds up downward. If it falls faster than $v_T$, then $cv_y^2>g$ and $\dot v_y>0$, so its downward speed decreases.
+
+\subsection*{Local stability from eigenvalues and eigenvectors}
+We can also classify $(0,-v_T)$ using eigenvalues and eigenvectors by zooming in close enough that the nonlinear equations look linear. Write a small nudge away from equilibrium as $v_x=u_x$ and $v_y=-v_T+u_y$, where $u_x$ and $u_y$ are very small. Dropping tiny quadratic terms ($u_x^2, u_y^2, u_x u_y$) gives the approximate speed
+\[
+ v=\sqrt{u_x^2+(-v_T+u_y)^2}\approx v_T-u_y.
+\]
+Substituting this into \eqref{eq:drag_4d}, using $cv_T^2=g$, and again dropping quadratic terms produces a linear system for $(u_x,u_y)$:
+\begin{equation}\label{eq:drag_lin}
+ \begin{pmatrix}\dot u_x \\ \dot u_y\end{pmatrix}
+ \approx
+ \begin{pmatrix}-cv_T & 0 \\ 0 & -2cv_T\end{pmatrix}
+ \begin{pmatrix}u_x \\ u_y\end{pmatrix}.
+\end{equation}
+Because this matrix is diagonal, we can read off its eigenvalues and eigenvectors directly:
+\[
+ \lambda_1 = -cv_T = -\sqrt{cg} < 0,\quad \mathbf{e}_1=\begin{pmatrix}1\\0\end{pmatrix},
+ \qquad
+ \lambda_2 = -2cv_T = -2\sqrt{cg} < 0,\quad \mathbf{e}_2=\begin{pmatrix}0\\1\end{pmatrix}.
+\]
+In the linear approximation, each deviation solves a scalar equation of the form $\dot u=\lambda u$. The two solutions are
+\[
+ u_x(t)=u_x(0)e^{-cv_Tt},\qquad u_y(t)=u_y(0)e^{-2cv_Tt}.
+\]
+Both exponentials decay to zero. The two negative eigenvalues therefore classify $(0,-v_T)$ as a \emph{locally asymptotically stable node}~\cite{strogatz2024}: velocities that start sufficiently close stay close and approach the equilibrium. In the linear approximation the vertical deviation has twice the exponential decay rate of the horizontal deviation. For a trajectory with a horizontal component, the horizontal direction therefore dominates the final approach, as in Figure~\ref{fig:drag_phase}. A purely vertical trajectory stays on the vertical axis.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.68\linewidth]{paper_fig1_drag_phase.png}
+\caption{Velocity phase portrait with drag alone. Follow a curve from the right half of the plot. Its horizontal coordinate decreases as it approaches the marked terminal velocity tangent to the horizontal direction.}
+\label{fig:drag_phase}
+\end{figure}
+
+\section{How does spin change the story?}
+We keep gravity and drag and assume a constant spin about an axis perpendicular to the plane of the kick. The Magnus effect adds the acceleration $\beta(-v_y,v_x)$~\cite{nathan2008,goff2013}. The vector $(-v_y,v_x)$ is the original velocity turned through $90^\circ$ counterclockwise. At $(20,0)$ the added term is $(0,20\beta)$, so positive $\beta$ gives upward lift (backspin) and negative $\beta$ gives downward lift (topspin) at that instant.
+
+Adding the horizontal and vertical spin terms to \eqref{eq:drag_4d} gives
+\begin{equation}\label{eq:magnus_ode}
+ \boxed{\begin{aligned}\dot v_x&=-cvv_x-\beta v_y,\\
+ \dot v_y&=-g-cvv_y+\beta v_x.\end{aligned}}
+\end{equation}
+We can already predict a change. At the old equilibrium $(0,-v_T)$, the horizontal derivative is now $\beta v_T$. With backspin it is positive, so the velocity moves to the right of the vertical axis.
+
+\subsection*{First find the equilibrium speed}
+Call the unknown equilibrium speed $V$ and write $a=cV$ to shorten the algebra. Setting both derivatives in \eqref{eq:magnus_ode} to zero and rearranging gives
+\begin{equation}\label{eq:balance}
+ av_x^*+\beta v_y^*=0,\qquad \beta v_x^*-av_y^*=g.
+\end{equation}
+We want $V^2=(v_x^*)^2+(v_y^*)^2$. Square the two equations and add them. The first square contributes $+2a\beta v_x^*v_y^*$ and the second contributes $-2a\beta v_x^*v_y^*$, so the cross terms cancel:
+\begin{align*}
+ g^2&=(av_x^*+\beta v_y^*)^2+(\beta v_x^*-av_y^*)^2\\
+ &=(a^2+\beta^2)\big[(v_x^*)^2+(v_y^*)^2\big]\\
+ &=(c^2V^2+\beta^2)V^2.
+\end{align*}
+Let $z=V^2$. We now have the ordinary quadratic $c^2z^2+\beta^2z-g^2=0$. By the quadratic formula,
+\[
+ z=\frac{-\beta^2\pm\sqrt{\beta^4+4c^2g^2}}{2c^2}.
+\]
+The square root exceeds $\beta^2$, so the minus sign gives a negative $z$. Only the plus sign gives a possible squared speed. Taking $V=\sqrt z$ then gives the unique positive speed.
+
+\subsection*{Then find the two velocity components}
+Once we know $V$, the number $a=cV$ is known, and \eqref{eq:balance} is a pair of linear equations. To eliminate $v_y^*$, multiply the first equation by $a$, multiply the second by $\beta$, and add:
+\[
+ a(av_x^*+\beta v_y^*)+\beta(\beta v_x^*-av_y^*)=\beta g
+ \quad\Longrightarrow\quad v_x^*=\frac{\beta g}{a^2+\beta^2}.
+\]
+To eliminate $v_x^*$, multiply the first equation by $\beta$ and subtract $a$ times the second. This gives $(a^2+\beta^2)v_y^*=-ag$, so
+\[
+ v_y^*=-\frac{ag}{a^2+\beta^2}.
+\]
+The denominator is positive. Thus the ball descends at equilibrium, and reversing spin reverses its horizontal drift. As a check, putting $\beta=0$ in the speed equation gives $c^2V^4=g^2$, so $V=\sqrt{g/c}$ and we recover $(0,-v_T)$. For any nonzero spin, $c^2V^4=g^2-\beta^2V^2<g^2$, giving $V<v_T$.
+
+\subsection*{Why strong spin produces an attracting spiral}
+Choose one axis along the equilibrium velocity and a second axis $90^\circ$ counterclockwise from it. Write $u_\parallel$ and $u_\perp$ for small velocity changes along those axes. At equilibrium the accelerations sum to zero, so we only need to find how each term changes when we nudge the velocity.
+
+A nudge along the first axis changes the speed from $V$ to $V+u_\parallel$. Subtracting the original drag from the new drag gives
+\[
+ -c(V+u_\parallel)^2+cV^2
+ =-2cV u_\parallel-cu_\parallel^2
+ \approx -2cV u_\parallel.
+\]
+For a sideways nudge, the speed is $\sqrt{V^2+u_\perp^2}$. Its change is of second order in $u_\perp$, so we can use $V$ for the speed when keeping first-order terms. The new sideways drag is then $-cV u_\perp$. This explains why the two drag coefficients differ by a factor of two.
+
+Gravity stays constant. The change in Magnus acceleration is $\beta(-u_\perp,u_\parallel)$, since spin rotates the velocity change by $90^\circ$ and scales it by $\beta$. Adding the first-order drag and spin terms gives
+\begin{equation}\label{eq:magnus_lin}
+ \begin{pmatrix}\dot u_\parallel \\ \dot u_\perp\end{pmatrix}
+ \approx
+ \begin{pmatrix}-2cV & -\beta \\ \beta & -cV\end{pmatrix}
+ \begin{pmatrix}u_\parallel \\ u_\perp\end{pmatrix}.
+\end{equation}
+Solving the characteristic equation $(\lambda+2cV)(\lambda+cV)+\beta^2=0$ gives the eigenvalues
+\begin{equation}\label{eq:magnus_eigs}
+ \lambda_{1,2} = \frac{-3cV \pm \sqrt{c^2 V^2 - 4\beta^2}}{2}.
+\end{equation}
+Equation~\eqref{eq:magnus_eigs} explains both the stability and the swirling shape of the phase portrait:
+\begin{itemize}
+  \item \textbf{Local asymptotic stability.} Because $cV>0$ and $\beta^2\ge 0$, the square root, when real, is at most $cV$. Both eigenvalues therefore have strictly negative real part for every spin value $\beta\in\mathbb{R}$.
+  \item \textbf{Node-to-spiral transition:} When $2|\beta|<cV$, the eigenvalues are real and negative (a stable node). When $2|\beta|>cV$, which for our soccer ball occurs above $|\beta_c|\approx 0.172\,\mathrm{s^{-1}}$, or roughly $4.6\,\mathrm{rev/s}$, the square root becomes imaginary, yielding complex conjugate eigenvalues with negative real part and therefore an attracting spiral~\cite{strogatz2024}.
+\end{itemize}
+The eigenvalues show that velocities starting sufficiently near the equilibrium approach it. Figure~\ref{fig:side_by_side} illustrates this approach for the initial velocities shown.
+
+\subsection*{Interpreting the two phase portraits}
+Start at the marked launch velocity in each panel of Figure~\ref{fig:side_by_side}. In the left panel the horizontal velocity steadily decreases toward zero. In the right panel ($\beta=0.65\,\mathrm{s^{-1}}>|\beta_c|$), the trajectory passes the equilibrium's horizontal coordinate and winds inward with progressively smaller turns—matching the complex conjugate eigenvalues in \eqref{eq:magnus_eigs}.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{paper_fig2_comparison_phase.png}
+\caption{The same starting velocity $(23.6,11.0)\,\mathrm{m/s}$ in both models. The equilibrium shifts from a stable node at $(0,-26.9)$ on the left to an attracting spiral at approximately $(13.8,-4.2)\,\mathrm{m/s}$ on the right ($\beta=0.65\,\mathrm{s^{-1}}$).}
+\label{fig:side_by_side}
+\end{figure}
+These curves continue as if the ball could fall indefinitely. An actual kick samples only the initial part of the corresponding velocity curve before landing.
+
+\section{What does the ball do before it lands?}
+To draw the kick in physical space, we add up horizontal and vertical motion over time:
+\[
+ x(t)=x(0)+\int_0^t v_x(s)\,ds,\qquad
+ y(t)=y(0)+\int_0^t v_y(s)\,ds.
+\]
+Because the nonlinear factor $\sqrt{v_x^2+v_y^2}$ couples $v_x$ and $v_y$, there is no simple closed-form formula for $(x(t),y(t))$, so the trajectories in Figure~\ref{fig:trajectories} and Table~\ref{tab:trajectories} are computed numerically using the fourth-order Runge--Kutta method (RK4). For our regulation soccer ball, $\beta=\pm 0.25\,\mathrm{s^{-1}}$ corresponds to a realistic spin rate of roughly $6.7\,\mathrm{rev/s}$, and $\beta=+0.45\,\mathrm{s^{-1}}$ corresponds to about $12.0\,\mathrm{rev/s}$.
+
+Consider the peak of a kick. As $v_y$ changes from positive to negative, the velocity curve crosses the horizontal axis of its phase plane. Since $\dot y=v_y$, the height reaches a maximum at that instant. Landing occurs later, when the height returns to zero.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.78\linewidth]{paper_fig3_trajectories.png}
+\caption{Height versus horizontal distance for the same launch at $26\,\mathrm{m/s}$ and $25^\circ$. Here the horizontal axis measures metres traveled. Each curve ends at landing.}
+\label{fig:trajectories}
+\end{figure}
+
+\begin{table}[!htbp]\centering
+\caption{Simulated flight from launch to landing for the cases with drag.}
+\label{tab:trajectories}
+\begin{tabular}{lrrrr}
+\toprule
+Spin & $\beta$ ($\mathrm{s^{-1}}$) & Range (m) & Peak height (m) & Flight time (s)\\
+\midrule
+No spin & $0$ & 36.33 & 5.00 & 2.01\\
+Moderate backspin & $+0.25$ & 50.00 & 8.50 & 3.30\\
+Strong backspin & $+0.45$ & 57.63 & 13.64 & 4.69\\
+Moderate topspin & $-0.25$ & 26.89 & 3.40 & 1.35\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Conclusion}
+Spin changes both where the velocity settles and how it gets there. The equilibrium calculation explains why vertical terminal motion becomes a diagonal descent, while linearizing around the equilibrium with eigenvalues and eigenvectors shows why the spin-free system is a stable node and why strong spin creates an attracting spiral without ever losing stability. During the kick itself, we see the earlier consequence of the same term: for a rightward kick, backspin adds $\beta v_x$ to the initial vertical acceleration. In the simulations, moderate backspin extends flight time from $2.01$ to $3.30$ seconds, while moderate topspin shortens it to $1.35$ seconds.
+
+As a simplified planar model, treating $c$ and $\beta$ as constant neglects aerodynamic spin decay, speed-dependent drag variations, and three-dimensional lateral curl when the spin axis is tilted~\cite{goff2013}. Extending the equations to three dimensions with a vertical spin component is the natural next step for modeling sideways free-kick bend.
+
+\begin{thebibliography}{9}
+
+\bibitem{strogatz2024}
+S.~H. Strogatz, \emph{Nonlinear Dynamics and Chaos: With Applications to Physics, Biology, Chemistry, and Engineering}, 3rd ed. Boca Raton, FL: CRC Press / Routledge, 2024. \href{https://www.routledge.com/Nonlinear-Dynamics-and-Chaos-With-Applications-to-Physics-Biology-Chemistry-and-Engineering/Strogatz/p/book/9780367026509}{[Publisher Page]}
+
+\bibitem{taylor2005}
+J.~R. Taylor, \emph{Classical Mechanics}. Sausalito, CA: University Science Books, 2005 (Ch.~2.4: Quadratic Air Resistance). \href{https://openlibrary.org/works/OL8010160W/Classical_Mechanics}{[Catalog Record]}
+
+\bibitem{nathan2008}
+A.~M. Nathan, ``The effect of spin on the flight of a baseball,'' \emph{American Journal of Physics}, vol.~76, no.~2, pp.~119--124, 2008. \href{https://pubs.aip.org/aapt/ajp/article-abstract/76/2/119/1057105}{[AIP Publishing]}
+
+\bibitem{goff2013}
+J.~E. Goff, ``A review of recent research into aerodynamics of sport projectiles,'' \emph{Sports Engineering}, vol.~16, no.~3, pp.~137--154, 2013. \href{https://www.researchgate.net/publication/257779171_A_review_of_recent_research_into_aerodynamics_of_sport_projectiles}{[Article Link]}
+
+\end{thebibliography}
+
+\end{document}
