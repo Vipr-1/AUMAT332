@@ -35,44 +35,79 @@ def spin_rate(v0, twist_in):
     return 2.0 * np.pi * v0 / twist_m
 
 
+# Additional rigid-body parameters for .303 British Mk VII (174 gr, ~32.5 mm long)
+I_axial = 6.5e-8     # kg*m^2 (spin inertia about nose axis)
+I_trans = 7.5e-7     # kg*m^2 (tumble inertia perpendicular to nose)
+cd_yaw = 3.5         # Extra drag when broadside (referenced to frontal area A)
+cl_alpha = 2.0       # Normal lift slope from angle of attack
+cm_alpha = 2.5       # Overturning moment coefficient (CP ahead of CM)
+cm_q = 10.0          # Pitch-damping coefficient
 
-def derivatives(state, omega_vec, wind):
-    """3D autonomous ODE system: state = [x, y, z, vx, vy, vz]."""
-    vx, vy, vz = state[3], state[4], state[5]
-    v = np.array([vx, vy, vz])
+
+def derivatives_6dof(state, wind):
+    """12-state axisymmetric rigid body: [x, y, z, vx, vy, vz, ux, uy, uz, Lx, Ly, Lz]."""
+    v = state[3:6]
+    u = state[6:9]
+    u = u / np.linalg.norm(u)        # Keep nose vector unit-length
+    L = state[9:12]
+
     v_rel = v - wind
     speed = np.linalg.norm(v_rel)
+    v_hat = v_rel / max(speed, 1e-9)
 
+    # Angle of attack between nose (u) and relative velocity (v_hat)
+    cos_a = np.clip(np.dot(u, v_hat), -1.0, 1.0)
+    sin2_a = max(0.0, 1.0 - cos_a**2)
+
+    # Angular velocity from angular momentum
+    L_par = np.dot(L, u)
+    L_perp = L - L_par * u
+    omega = (L_par / I_axial) * u + (L_perp / I_trans)
+    omega_perp = L_perp / I_trans
+
+    # 1. Translational accelerations (gravity + yaw drag + lift + Magnus)
+    cd_eff = dragCoefficent + cd_yaw * sin2_a
     a_grav = np.array([0.0, -gravity, 0.0])
-    a_drag = -drag * speed * v_rel
-    a_magnus = kMagnus * np.cross(omega_vec, v_rel)
+    a_drag = -(rho * cd_eff * area / (2.0 * mass)) * speed * v_rel
 
-    a = a_grav + a_drag + a_magnus
-    return np.array([vx, vy, vz, a[0], a[1], a[2]])
+    u_perp = u - cos_a * v_hat       # Component of nose perpendicular to airflow
+    a_lift = (rho * cl_alpha * area / (2.0 * mass)) * (speed**2) * cos_a * u_perp
+    a_magnus = kMagnus * np.cross(omega, v_rel)
 
-def simulate_rk4(twist_in, hand=-1, elev_deg=1.0, wind_z=10.0, dt=0.002, x_max=1000.0):
-    """Integrate bullet trajectory with RK4. hand=-1 is left-hand (SMLE Mk III)."""
+    dv_dt = a_grav + a_drag + a_lift + a_magnus
+
+    # 2. Rotational derivatives (nose rotation + overturning & damping torques)
+    du_dt = np.cross(L, u) / I_trans
+    tau_overturn = 0.5 * rho * (speed**2) * area * diameter * cm_alpha * np.cross(v_hat, u)
+    tau_damp = -0.5 * rho * speed * area * (diameter**2) * cm_q * omega_perp
+    dL_dt = tau_overturn + tau_damp
+
+    return np.concatenate([v, dv_dt, du_dt, dL_dt])
+
+
+def simulate_6dof(twist_in, hand=-1, elev_deg=1.0, wind_z=10.0, dt=0.0002, x_max=1000.0):
+    """Integrate tumbling/stabilized trajectory with RK4 (smaller dt for fast nutation)."""
     elev = np.radians(elev_deg)
-    u_hat = np.array([np.cos(elev), np.sin(elev), 0.0])  # Fixed barrel spin axis
-    omega_vec = hand * spin_rate(muzzleVelocity, twist_in) * u_hat
+    u0 = np.array([np.cos(elev), np.sin(elev), 0.0])
+    v0 = muzzleVelocity * u0
+    L0 = I_axial * (hand * spin_rate(muzzleVelocity, twist_in)) * u0
     wind = np.array([0.0, 0.0, wind_z])
 
-    state = np.array([0.0, 0.0, 0.0, muzzleVelocity * np.cos(elev), muzzleVelocity * np.sin(elev), 0.0])
+    state = np.concatenate([[0.0, 0.0, 0.0], v0, u0, L0])
     history = [state.copy()]
 
     t = 0.0
-    while state[0] < x_max and t < 5.0:
-        k1 = derivatives(state, omega_vec, wind)
-        k2 = derivatives(state + 0.5 * dt * k1, omega_vec, wind)
-        k3 = derivatives(state + 0.5 * dt * k2, omega_vec, wind)
-        k4 = derivatives(state + dt * k3, omega_vec, wind)
+    while state[0] < x_max and state[1] > -5.0 and t < 5.0:
+        k1 = derivatives_6dof(state, wind)
+        k2 = derivatives_6dof(state + 0.5 * dt * k1, wind)
+        k3 = derivatives_6dof(state + 0.5 * dt * k2, wind)
+        k4 = derivatives_6dof(state + dt * k3, wind)
         state = state + (dt / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
+        state[6:9] /= np.linalg.norm(state[6:9])   # Prevent RK4 drift off unit sphere
         t += dt
         history.append(state.copy())
 
     return np.array(history)
-
-
 
 
 
@@ -103,7 +138,7 @@ configs = [
 
 trajs = {}
 for label, twist, hand, *_ in configs:
-    trajs[label] = simulate_rk4(twist, hand=hand, elev_deg=ELEV_DEG, wind_z=WIND_Z)
+    trajs[label] = simulate_6dof(twist, hand=hand, elev_deg=ELEV_DEG, wind_z=WIND_Z)
 
 fig, axes = plt.subplots(1, 3, figsize=(16.5, 5.2), constrained_layout=True)
 
