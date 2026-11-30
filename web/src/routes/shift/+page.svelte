@@ -1,7 +1,7 @@
 <script lang="ts">
   import { useSimContext } from '#lib/sim.svelte.ts';
   import { buildShiftPlot } from '#lib/charts.ts';
-  import PlotlyChart from '#lib/components/PlotlyChart.svelte';
+  import PlotlyChart from '#components/PlotlyChart.svelte';
 
   const sim = useSimContext();
   const plot = $derived(sim.trajs.length ? buildShiftPlot(sim.trajs) : null);

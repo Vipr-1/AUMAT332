@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { page } from '$app/state';
   import { createSimContext } from '#lib/sim.svelte.ts';
-  import SimControls from '#lib/components/SimControls.svelte';
+  import SimControls from '#components/SimControls.svelte';
 
   let { children } = $props();
 
