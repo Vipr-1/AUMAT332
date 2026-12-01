@@ -4,3 +4,4 @@ rust-code/target/
 web/.vscode/
 latex/paper.fdb_latexmk
 latex/paper.fls
+.envrc

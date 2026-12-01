@@ -1,0 +1,17 @@
+{
+  "lsp": {
+    "rust-analyzer": {
+      "initialization_options": {
+        "cargo": {
+          "buildScripts": {
+            "enable": true
+          },
+          "target": "wasm32-unknown-unknown"
+        },
+        "procMacro": {
+          "enable": true
+        }
+      }
+    }
+  }
+}
