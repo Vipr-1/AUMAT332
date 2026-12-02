@@ -1,4 +1,4 @@
-use crate::{distance::Distance, state::State, velocity::Velocity};
+use crate::{distance::Distance, stability, state::State, velocity::Velocity};
 
 pub struct Params {
     /// The gravity in the environment (m/s^2) i.g, 9.81
@@ -100,51 +100,6 @@ impl Params {
             velocity: velocity_deriv,
             distance: distance_deriv,
         }
-    }
-
-    /// Best Explained using Equation 4
-    /// Computes the analytical terminal velocity equilibrium `(vx*, vy*)` in m/s (Section 4).
-    ///
-    /// Solves `0 = -c*V*v_x* - β*v_y*` and `0 = -g - c*V*v_y* + β*v_x*` by finding
-    /// the unique positive root `x = V^2` of `(c^2 * x^2) + (β^2 * x) - g^2 = 0`.
-    pub fn equilibrium(&self) -> Velocity {
-        // In a vacuum (so c = 0), gravity accelerates downward forever with no finite equilibrium
-        if self.drag <= 1e-12 {
-            return Velocity::with_vertical(f64::NEG_INFINITY);
-        }
-
-        // Spin-free case (Section 3): v* = (0, -sqrt(g / c))
-        if self.spin.abs() < 1e-12 {
-            return Velocity::with_vertical(-(self.gravity / self.drag).sqrt());
-        }
-
-        // using the formula 4,
-        // you get g^2 = (c^2 * (V^2)^2) + (β^2 * (V^2))
-        // place x as V^2
-        // (c^2 * x^2) + (β^2 * x) - g^2 = 0
-        // x = ( -β^2 [+/-] sqrt((β^2)^2) + 4 * c^2 * g^2) ) / 2 * c^2
-
-        let beta = self.spin;
-        let c = self.drag;
-        let gravity = self.gravity;
-
-        let square_root_value = beta.powi(2).powi(2) + 4.0 * c.powi(2) * gravity.powi(2);
-        let denominator = 2.0 * c.powi(2);
-
-        let z_positive = (-(beta.powi(2)) + square_root_value.sqrt()) / denominator;
-        let v_value = z_positive.sqrt();
-
-        let a = c * v_value;
-
-        // a^2 + β^2
-        let denom = a.powi(2) + beta.powi(2);
-
-        // v_x = β * g / a^2 + β^2
-        let horizontal = beta * gravity / denom;
-        // v_y = a * g / a^2 + β^2
-        let vertical = a * gravity / denom;
-
-        Velocity::new(horizontal, vertical)
     }
 }
 
