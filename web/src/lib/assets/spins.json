@@ -1,0 +1,42 @@
+[
+  {
+    "id": "no-spin",
+    "name": "No Spin",
+    "subtitle": "Paper Table 1 · Pure drag node",
+    "targetBeta": 0.0,
+    "speed0": 26.0,
+    "angleDeg": 25.0
+  },
+  {
+    "id": "mod-backspin",
+    "name": "Moderate Backspin",
+    "subtitle": "Paper Table 1 · ~6.7 rev/s (soccer)",
+    "targetBeta": 0.25,
+    "speed0": 26.0,
+    "angleDeg": 25.0
+  },
+  {
+    "id": "strong-backspin",
+    "name": "Strong Backspin",
+    "subtitle": "Paper Table 1 · ~12.0 rev/s (soccer)",
+    "targetBeta": 0.45,
+    "speed0": 26.0,
+    "angleDeg": 25.0
+  },
+  {
+    "id": "mod-topspin",
+    "name": "Moderate Topspin",
+    "subtitle": "Paper Table 1 · Downward dip",
+    "targetBeta": -0.25,
+    "speed0": 26.0,
+    "angleDeg": 25.0
+  },
+  {
+    "id": "spiral-fig3",
+    "name": "High Spiral Backspin",
+    "subtitle": "Paper Figure 3 · Pronounced inward swirl",
+    "targetBeta": 0.65,
+    "speed0": 26.0,
+    "angleDeg": 25.0
+  }
+]

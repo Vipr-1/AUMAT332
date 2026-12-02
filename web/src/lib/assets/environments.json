@@ -1,0 +1,44 @@
+[
+  {
+    "id": "earth",
+    "name": "Earth (Sea Level)",
+    "subtitle": "Paper default · Standard atmosphere",
+    "gravity": 9.81,
+    "airDensity": 1.225
+  },
+  {
+    "id": "denver",
+    "name": "Earth (High Altitude)",
+    "subtitle": "Thin air · ~20% less drag & lift",
+    "gravity": 9.80,
+    "airDensity": 0.96
+  },
+  {
+    "id": "moon",
+    "name": "The Moon",
+    "subtitle": "Low gravity · Pure vacuum parabola",
+    "gravity": 1.62,
+    "airDensity": 0.0
+  },
+  {
+    "id": "mars",
+    "name": "Mars",
+    "subtitle": "38% gravity · Very thin CO₂ air",
+    "gravity": 3.72,
+    "airDensity": 0.02
+  },
+  {
+    "id": "venus",
+    "name": "Venus",
+    "subtitle": "Thick supercritical CO₂ · Extreme drag",
+    "gravity": 8.87,
+    "airDensity": 65.0
+  },
+  {
+    "id": "titan",
+    "name": "Titan (Saturn Moon)",
+    "subtitle": "Low gravity + dense N₂ atmosphere",
+    "gravity": 1.35,
+    "airDensity": 5.3
+  }
+]

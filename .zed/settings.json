@@ -12,6 +12,27 @@
           "enable": true
         }
       }
-    }
+    },
+    "json-language-server": {
+          "settings": {
+            "json": {
+              "schemas": [
+                {
+                  "fileMatch": ["src/lib/assets/balls.json"],
+                  "url": "./web/src/lib/assets/schemas/balls.schema.json"
+                },
+                {
+                  "fileMatch": ["src/lib/assets/environments.json"],
+                  "url": "./web/src/lib/assets/schemas/environments.schema.json"
+                },
+                {
+                  "fileMatch": ["src/lib/assets/spins.json"],
+                  "url": "./web/src/lib/assets/schemas/spins.schema.json"
+                }
+              ]
+            }
+          }
+        }
   }
+
 }

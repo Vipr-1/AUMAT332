@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Environment Presets",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "name", "subtitle", "gravity", "airDensity"],
+    "properties": {
+      "id": { "type": "string", "minLength": 1 },
+      "name": { "type": "string", "minLength": 1 },
+      "subtitle": { "type": "string" },
+      "gravity": { "type": "number", "minimum": 0, "description": "Gravitational acceleration g (m/s^2)" },
+      "airDensity": { "type": "number", "minimum": 0, "description": "Fluid density rho (kg/m^3); 0 for vacuum" }
+    }
+  }
+}

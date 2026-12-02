@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Spin & Launch Presets",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "name", "subtitle", "targetBeta", "speed0", "angleDeg"],
+    "properties": {
+      "id": { "type": "string", "minLength": 1 },
+      "name": { "type": "string", "minLength": 1 },
+      "subtitle": { "type": "string" },
+      "targetBeta": { "type": "number", "description": "Signed Magnus parameter beta (s^-1); >0 backspin, <0 topspin" },
+      "speed0": { "type": "number", "exclusiveMinimum": 0, "description": "Initial launch speed v0 (m/s)" },
+      "angleDeg": { "type": "number", "minimum": -90, "maximum": 90, "description": "Launch elevation angle (degrees)" }
+    }
+  }
+}

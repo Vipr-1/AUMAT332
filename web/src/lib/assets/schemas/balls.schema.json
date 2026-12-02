@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Ball Presets",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "name", "subtitle", "radius", "mass", "dragCoeff"],
+    "properties": {
+      "id": { "type": "string", "minLength": 1, "description": "Unique preset identifier" },
+      "name": { "type": "string", "minLength": 1, "description": "Display title in preset drawer" },
+      "subtitle": { "type": "string", "description": "Short aerodynamic summary" },
+      "radius": { "type": "number", "exclusiveMinimum": 0, "description": "Ball radius r in meters (m)" },
+      "mass": { "type": "number", "exclusiveMinimum": 0, "description": "Ball mass M in kilograms (kg)" },
+      "dragCoeff": { "type": "number", "minimum": 0, "description": "Dimensionless drag coefficient C_D" }
+    }
+  }
+}

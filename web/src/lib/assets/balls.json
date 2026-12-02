@@ -1,0 +1,58 @@
+[
+  {
+    "id": "soccer",
+    "name": "Soccer Ball",
+    "subtitle": "Paper default · FIFA Size 5",
+    "radius": 0.11,
+    "mass": 0.43,
+    "dragCoeff": 0.25
+  },
+  {
+    "id": "tennis",
+    "name": "Tennis Ball",
+    "subtitle": "Fuzzy felt · High drag",
+    "radius": 0.0335,
+    "mass": 0.058,
+    "dragCoeff": 0.55
+  },
+  {
+    "id": "baseball",
+    "name": "Baseball",
+    "subtitle": "Dense & compact",
+    "radius": 0.0368,
+    "mass": 0.145,
+    "dragCoeff": 0.35
+  },
+  {
+    "id": "basketball",
+    "name": "Basketball",
+    "subtitle": "Large radius · Men’s Size 7",
+    "radius": 0.12,
+    "mass": 0.624,
+    "dragCoeff": 0.50
+  },
+  {
+    "id": "golf",
+    "name": "Golf Ball",
+    "subtitle": "Dimpled · Low drag",
+    "radius": 0.0213,
+    "mass": 0.0459,
+    "dragCoeff": 0.24
+  },
+  {
+    "id": "pingpong",
+    "name": "Ping Pong Ball",
+    "subtitle": "Ultra-light · Extreme Magnus curl",
+    "radius": 0.02,
+    "mass": 0.0027,
+    "dragCoeff": 0.45
+  },
+  {
+    "id": "bowling",
+    "name": "Bowling Ball (16 lb)",
+    "subtitle": "Heavy & dense · Nearly vacuum-like path",
+    "radius": 0.108,
+    "mass": 7.26,
+    "dragCoeff": 0.45
+  }
+]
