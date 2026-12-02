@@ -13,6 +13,20 @@ impl Distance {
         Self { horizontal, height }
     }
 
+    pub fn with_horizontal(horizontal: f64) -> Self {
+        Self {
+            horizontal,
+            ..Default::default()
+        }
+    }
+
+    pub fn with_height(height: f64) -> Self {
+        Self {
+            height,
+            ..Default::default()
+        }
+    }
+
     /// Returns self + other * dt
     pub fn scale_add(&self, deriv: Distance, dt: f64) -> Self {
         self + deriv * dt

@@ -14,6 +14,20 @@ impl Velocity {
         }
     }
 
+    pub fn with_horizontal(horizontal: f64) -> Self {
+        Self {
+            horizontal,
+            ..Default::default()
+        }
+    }
+
+    pub fn with_vertical(vertical: f64) -> Self {
+        Self {
+            vertical,
+            ..Default::default()
+        }
+    }
+
     /// The Speed magnitude v = sqrt(v_x^2 + v_y^2)
     #[inline]
     pub fn speed(&self) -> f64 {
