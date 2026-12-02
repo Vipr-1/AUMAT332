@@ -56,15 +56,6 @@
     </span>
   </summary>
 
-  <!-- Quick Presets from Paper Table 1 & Figure 3 -->
-  <div class="preset-bar">
-    <span class="preset-label">Paper Presets:</span>
-    <button type="button" onclick={() => applyPaperPreset(0)}>No Spin (0)</button>
-    <button type="button" onclick={() => applyPaperPreset(6.68)}>Backspin (+6.7 rev/s)</button>
-    <button type="button" onclick={() => applyPaperPreset(12.02)}>Strong (+12.0 rev/s)</button>
-    <button type="button" onclick={() => applyPaperPreset(-6.68)}>Topspin (-6.7 rev/s)</button>
-    <button type="button" onclick={() => applyPaperPreset(17.36)}>Spiral Fig 3 (β=0.65)</button>
-  </div>
 
   <!-- Primary Launch & Spin Sliders -->
   <div class="controls">
@@ -204,36 +195,6 @@
     border-radius: 999px;
   }
 
-  .preset-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.6rem 0.9rem 0.2rem;
-  }
-
-  .preset-label {
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: #6b7280;
-    margin-right: 0.2rem;
-  }
-
-  .preset-bar button {
-    font-size: 0.76rem;
-    padding: 0.28rem 0.6rem;
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
-    background: #f9fafb;
-    color: #1f2937;
-    cursor: pointer;
-  }
-
-  .preset-bar button:hover {
-    background: #eff6ff;
-    border-color: #93c5fd;
-  }
-
   .controls {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -342,7 +303,7 @@
       grid-template-columns: repeat(5, 1fr);
       padding: 0.65rem 1rem;
     }
-    .preset-bar,
+
     .advanced-toggle {
       padding-left: 1rem;
       padding-right: 1rem;
