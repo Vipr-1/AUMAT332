@@ -211,15 +211,19 @@
     }
   }
 
-  @media (min-width: 960px) {
-    .presets-trigger {
-      display: none;
+    @media (min-width: 960px) {
+        .presets-trigger {
+        display: none;
+        }
+        .workspace {
+        position: relative;
+        display: grid;
+        grid-template-columns: 270px minmax(0, 1fr);
+        gap: 1.25rem;
+        align-items: start;
+        }
+        .content {
+        grid-column: 2;
+        }
     }
-    .workspace {
-      display: grid;
-      grid-template-columns: 270px minmax(0, 1fr);
-      gap: 1.25rem;
-      align-items: start;
-    }
-  }
 </style>

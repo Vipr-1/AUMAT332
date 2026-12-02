@@ -202,30 +202,35 @@
   }
 
   .drawer-body {
-    padding: 1rem;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-  }
-
-  @media (min-width: 960px) {
-    .backdrop,
-    .close-btn {
-      display: none;
+      flex: 1;
+      min-height: 0;
+      padding: 1rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
     }
 
-    .drawer {
-      position: sticky;
-      top: 1.5rem;
-      width: 270px;
-      height: fit-content;
-      max-height: calc(100vh - 3rem);
-      transform: none;
-      box-shadow: none;
-      border: 1px solid #e5e7eb;
-      border-radius: 10px;
-      z-index: 1;
+    /* Desktop: match exact height of .content without inflating the grid row */
+    @media (min-width: 960px) {
+        .backdrop,
+        .close-btn {
+          display: none;
+        }
+
+        .drawer {
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          left: 0;
+          width: 270px;
+          height: auto;
+          max-height: none;
+          transform: none;
+          box-shadow: none;
+          border: 1px solid #e5e7eb;
+          border-radius: 10px;
+          z-index: 1;
+        }
     }
-  }
 </style>
