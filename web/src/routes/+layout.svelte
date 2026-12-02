@@ -13,17 +13,18 @@
   });
 
   const navLinks = [
-    { href: '/', short: 'Phase', label: '1. Phase Portrait' },
-    { href: '/trajectory', short: 'Trajectory', label: '2. Trajectory y(x)' },
-    { href: '/shift', short: 'Shift Δy', label: '3. Magnus Shift Δy(x)' }
-  ];
+      { href: '/', short: 'Trajectory', label: 'Trajectory y(x)' },
+      { href: '/phase', short: 'Phase', label: 'Phase Portrait' },
+      { href: '/branch', short: 'Branch', label: 'Node-Spiral Branch' },
+      { href: '/eigenvalues', short: 'Eigenvalues', label: 'Eigenvalue Plane' }
+    ];
 </script>
 
 <main class="container">
   <header class="topbar">
     <div class="title-block">
-      <h1>Magnus Effect 6-DOF</h1>
-      <p class="subtitle">Interactive Ballistics &amp; Phase Simulator</p>
+      <h1>Dynamical Systems: The Magnus Effect</h1>
+      <p class="subtitle">Quadratic Drag &amp; Spin Phase Simulator</p>
     </div>
 
     <nav class="tabs" aria-label="Simulation views">
@@ -37,10 +38,19 @@
   </header>
 
   <SimControls
-    bind:windZ={sim.windZ}
-    bind:elevDeg={sim.elevDeg}
-    bind:activeTwist={sim.activeTwist}
-    bind:activeHand={sim.activeHand}
+    bind:speed0={sim.speed0}
+    bind:angleDeg={sim.angleDeg}
+    bind:revPerSec={sim.revPerSec}
+    bind:airDensity={sim.airDensity}
+    bind:dragCoeff={sim.dragCoeff}
+    bind:radius={sim.radius}
+    bind:mass={sim.mass}
+    bind:gravity={sim.gravity}
+    dragC={sim.dragC}
+    spinS={sim.spinS}
+    beta={sim.beta}
+    criticalBeta={sim.criticalBeta}
+    stabilityKind={sim.stabilityKind}
   />
 
   <section class="view">
@@ -89,12 +99,12 @@
   }
 
   .tabs {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.35rem;
-    background: #e5e7eb;
-    padding: 0.25rem;
-    border-radius: 10px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.35rem;
+      background: #e5e7eb;
+      padding: 0.25rem;
+      border-radius: 10px;
   }
 
   .tabs a {

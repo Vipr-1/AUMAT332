@@ -1,57 +1,67 @@
-export interface Traj {
-  t: number[];
-  x: number[];
-  y: number[];
-  z: number[];
+export interface Velocity {
+  horizontal: number;
+  vertical: number | null; // null if -Infinity (vacuum)
 }
 
-export interface EquilibriumPoint {
-  vz_star: number;
-  vy_star: number;
+export interface Distance {
+  horizontal: number;
+  height: number;
 }
 
-export interface PhaseField {
-  arrows: { vz: number; vy: number; dvz: number; dvy: number; mag: number }[];
-  streamlines: [number, number][][];
-  eq_no_spin: EquilibriumPoint;
-  eq_spin: EquilibriumPoint;
+export interface StatePoint {
+  velocity: Velocity;
+  distance: Distance;
 }
 
-export interface RifleConfig {
+export interface TrajectoryResult {
+  points: StatePoint[];
+  range: number;
+  peak_height: number;
+  flight_time: number;
+}
+
+export interface Eigenvalue {
+  real: number;
+  imaginary: number;
+}
+
+export type StabilityKind = 'StableNode' | 'DegenerateNode' | 'AttractingSpiral';
+
+export interface StabilityAnalysis {
+  equilibrium: Velocity;
+  critical_spin: number;
+  kind: StabilityKind;
+  jacobian: [[number, number], [number, number]];
+  eigenvalues: [Eigenvalue, Eigenvalue];
+}
+
+export interface VectorFieldSample {
+  velocity: Velocity;
+  derivative: Velocity;
+}
+
+export interface EquilibriumBranchPoint {
+  spin: number;
+  equilibrium: Velocity;
+  kind: StabilityKind;
+}
+
+export interface SpinPreset {
   label: string;
-  twist: number;
-  hand: number;
+  targetBeta: number;
   color: string;
-  dash: number[];
-  width: number;
+  dash?: 'solid' | 'dot' | 'dash';
 }
 
 export interface SimTraj {
-  cfg: RifleConfig;
-  data: Traj;
+  cfg: SpinPreset;
+  data: TrajectoryResult;
 }
 
-export const RIFLE_CONFIGS: readonly RifleConfig[] = [
-  { label: 'No Spin (Smoothbore)', twist: 0, hand: 0, color: '#111827', dash: [6, 4], width: 2 },
-  { label: '1:14" LH (Slow Twist)', twist: 14, hand: -1, color: '#6baed6', dash: [], width: 2 },
-  { label: '1:10" LH (SMLE Mk III)', twist: 10, hand: -1, color: '#d62728', dash: [], width: 2.8 },
-  { label: '1:7" LH (Fast Twist)', twist: 7, hand: -1, color: '#8c2d04', dash: [], width: 2 },
-  { label: '1:10" RH (Right-Hand)', twist: 10, hand: 1, color: '#2ca02c', dash: [2, 3], width: 2.2 }
+// Paper Table 1 & Figure 4 comparison cases
+export const SPIN_CONFIGS: SpinPreset[] = [
+  { label: 'No Spin (β = 0)', targetBeta: 0.0, color: '#0f172a', dash: 'solid' },
+  { label: 'Moderate Backspin (β = +0.25)', targetBeta: 0.25, color: '#0d9488', dash: 'solid' },
+  { label: 'Strong Backspin (β = +0.45)', targetBeta: 0.45, color: '#7c3aed', dash: 'solid' },
+  { label: 'Moderate Topspin (β = -0.25)', targetBeta: -0.25, color: '#dc2626', dash: 'dash' }
 ];
-
-export function interpY(traj: Traj, targetX: number): number {
-  const { x, y } = traj;
-  if (targetX <= x[0]) return y[0];
-  if (targetX >= x[x.length - 1]) return y[y.length - 1];
-
-  let lo = 0;
-  let hi = x.length - 1;
-  while (hi - lo > 1) {
-    const mid = (lo + hi) >> 1;
-    if (x[mid] <= targetX) lo = mid;
-    else hi = mid;
-  }
-
-  const frac = (targetX - x[lo]) / (x[hi] - x[lo] || 1);
-  return y[lo] + frac * (y[hi] - y[lo]);
-}
