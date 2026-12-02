@@ -1,8 +1,8 @@
-use crate::{eigen::Eigenvalue, params::Params, velocity::Velocity};
+use crate::{eigen::Eigenvalue, velocity::Velocity};
 
 /// Qualitative geometry of trajectories approaching the terminal velocity equilibrium
 /// in the 2D velocity phase plane, determined by the discriminant D = (cV)^2 - 4*β^2.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum StabilityKind {
     /// 2 distinct negative real eigenvalues (|β| < βc, when D > 0)
     /// Nearby velocities glide directly into the equilibrium without swirling (Figure 1).
@@ -17,6 +17,7 @@ pub enum StabilityKind {
     AttractingSpiral,
 }
 
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
 pub struct StabilityAnalysis {
     /// Terminal velocity fixed point `(p, q) = (vx*, vy*)` in m/s
     /// where dvx/dt = 0 and dvy/dt = 0
@@ -190,7 +191,7 @@ fn compute_eigenvalues(
 }
 
 /// One point along the equilibrium curve `(vx*(beta), vy*(beta))` as spin varies (Figure 2).
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, serde::Serialize, serde::Deserialize)]
 pub struct EquilibriumBranchPoint {
     pub spin: f64,
     pub equilibrium: Velocity,

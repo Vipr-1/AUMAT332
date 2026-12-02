@@ -1,4 +1,4 @@
-use crate::{distance::Distance, stability, state::State, velocity::Velocity};
+use crate::{distance::Distance, state::State, velocity::Velocity};
 
 pub struct Params {
     /// The gravity in the environment (m/s^2) i.g, 9.81

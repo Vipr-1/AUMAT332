@@ -2,6 +2,7 @@ use crate::{distance::Distance, params::Params, state::State, velocity::Velocity
 
 /// Complete output of a simulated projectile launch from t = 0 until ground impact (y = 0).
 /// Powers the physical trajectory plot (Figure 4) and summary metrics (Table 1).
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
 pub struct TrajectoryResult {
     /// States from T = 0 to Final Time (landing)
     pub points: Vec<State>,

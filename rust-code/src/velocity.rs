@@ -1,6 +1,6 @@
 use std::ops::{Add, Mul, Sub};
 
-#[derive(Debug, Clone, Default, Copy)]
+#[derive(Debug, Clone, Default, Copy, serde::Serialize, serde::Deserialize)]
 pub struct Velocity {
     pub horizontal: f64,
     pub vertical: f64,

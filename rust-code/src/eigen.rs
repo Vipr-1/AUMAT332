@@ -1,4 +1,4 @@
-#[derive(Debug, Clone, Default, Copy)]
+#[derive(Debug, Clone, Default, Copy, serde::Serialize, serde::Deserialize)]
 pub struct Eigenvalue {
     pub real: f64,
     pub imaginary: f64,

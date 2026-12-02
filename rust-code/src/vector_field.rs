@@ -1,6 +1,6 @@
 use crate::{params::Params, state::State, velocity::Velocity};
 
-#[derive(Debug, Clone, Default, Copy)]
+#[derive(Debug, Clone, Default, Copy, serde::Serialize, serde::Deserialize)]
 /// A single grid point in the 2D velocity phase plane paired with its instantaneous acceleration vector.
 /// Used to render the background direction arrows in Figures 1 and 3.
 pub struct VectorFieldSample {

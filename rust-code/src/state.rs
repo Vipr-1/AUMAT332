@@ -6,7 +6,7 @@ use std::ops::{Add, Mul, Sub};
 
 use crate::{distance::Distance, params::Params, velocity::Velocity};
 
-#[derive(Debug, Clone, Default, Copy)]
+#[derive(Debug, Clone, Default, Copy, serde::Serialize, serde::Deserialize)]
 pub struct State {
     /// Velocity
     pub velocity: Velocity,
