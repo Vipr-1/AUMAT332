@@ -1,0 +1,444 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{mathpazo}
+\usepackage{hyperref}
+
+% --- Theme & Color Palette (matching your paper) ---
+\usetheme{Madrid}
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+
+\definecolor{primary}{RGB}{29, 78, 216}
+\definecolor{navy}{RGB}{15, 23, 42}
+\definecolor{muted}{RGB}{71, 85, 105}
+\definecolor{softbg}{RGB}{241, 245, 249}
+
+\setbeamercolor{structure}{fg=primary}
+\setbeamercolor{palette primary}{bg=navy,fg=white}
+\setbeamercolor{palette secondary}{bg=primary,fg=white}
+\setbeamercolor{palette tertiary}{bg=navy,fg=white}
+\setbeamercolor{frametitle}{bg=navy,fg=white}
+\setbeamercolor{title}{bg=navy,fg=white}
+\setbeamercolor{block title}{bg=primary,fg=white}
+\setbeamercolor{block body}{bg=softbg,fg=navy}
+\setbeamercolor{normal text}{fg=navy}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary
+}
+
+% --- Metadata ---
+\title[The Magnus Effect]{Dynamical Systems: The Magnus Effect}
+\subtitle{Equilibria, Stability, and Trajectories of a Spinning Soccer Ball}
+\author[Pashko, Eyango, Inte]{Damon Pashko \and Gilbert Otto Eyango \and Shawn Inte}
+\date{November 2026}
+
+\begin{document}
+
+% ====================================================================
+% SLIDE 1: TITLE
+% ====================================================================
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% ====================================================================
+% SLIDE 2: INTRODUCTION
+% ====================================================================
+\section{Introduction}
+\begin{frame}{Introduction \& Research Question}
+  Suppose you kick a soccer ball twice with the same initial velocity—first \textbf{without spin}, then with \textbf{backspin}:
+  \begin{itemize}
+    \item If each ball could keep falling, what velocity would it approach?
+    \item How much of that change appears before the ball lands?
+  \end{itemize}
+
+  \vspace{0.8em}
+  \begin{block}{Central Question}
+    How does the \textbf{Magnus effect} alter the qualitative dynamics of projectile motion under quadratic drag?
+  \end{block}
+
+  \vspace{0.6em}
+  \textbf{Main Results:}
+  \begin{itemize}
+    \item \textbf{No spin:} Terminal velocity points straight down (attracting node).
+    \item \textbf{With spin:} Terminal velocity tilts away from vertical.
+    \item \textbf{Beyond a critical spin:} Trajectories spiral into the equilibrium, which remains locally asymptotically stable.
+  \end{itemize}
+\end{frame}
+
+% ====================================================================
+% SLIDE 3: SETUP & QUADRATIC DRAG
+% ====================================================================
+\section{Setup: Quadratic Drag}
+\begin{frame}{Setup: Velocity Phase Plane \& Quadratic Drag}
+  Let $x$ be horizontal distance, $y$ be height, $(v_x,v_y)=(\dot x,\dot y)$, and speed $v=\sqrt{v_x^2+v_y^2}$.
+  \begin{itemize}
+    \item Gravity contributes acceleration $(0,-g)$.
+    \item Quadratic drag contributes $-cv(v_x,v_y)$ with $c>0$~\cite{taylor2005}, giving magnitude $cv^2$ opposing motion.
+  \end{itemize}
+
+  \vspace{0.5em}
+  \begin{block}{Autonomous 2D Nonlinear Velocity System}
+    \vspace{0.1em}
+    \begin{equation}\label{eq:drag_4d}
+      \dot v_x = -cvv_x, \qquad \dot v_y = -g - cvv_y, \qquad v = \sqrt{v_x^2 + v_y^2}.
+    \end{equation}
+  \end{block}
+
+  \vspace{0.5em}
+  \textbf{Phase-plane example:} At $(v_x,v_y)=(20,0)\,\mathrm{m/s}$, we have $v=20$, so the vector is $(-400c,-g)$—horizontal speed decreases while downward velocity grows.
+\end{frame}
+
+% ====================================================================
+% SLIDE 4: SPIN-FREE EQUILIBRIUM
+% ====================================================================
+\section{Spin-Free Dynamics}
+\begin{frame}{Where Does Velocity Settle Without Spin?}
+  Setting $\dot v_x = 0$ and $\dot v_y = 0$ in \eqref{eq:drag_4d}:
+  \begin{itemize}
+    \item Since $c>0$ and $v>0$, $0 = -cvv_x \implies v_x^* = 0$.
+    \item With $v_x=0$, $v=|v_y|$. Balancing gravity requires $v_y<0$, so $|v_y|=-v_y$:
+    \[
+      0 = -g + cv_y^2 \implies v_y^* = -\sqrt{\frac{g}{c}} = -v_T.
+    \]
+  \end{itemize}
+
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \begin{block}{Regulation Soccer Ball Parameters}
+        $M=0.43\,\mathrm{kg}$, $r=0.11\,\mathrm{m}$, $A=\pi r^2$, \\
+        $\rho=1.225\,\mathrm{kg/m^3}$, $C_D=0.25$, $g=9.81\,\mathrm{m/s^2}$.
+        \[
+          c = \frac{\rho C_D A}{2M} = 0.01354\,\mathrm{m^{-1}}
+        \]
+        \[
+          v_T \approx 26.9\,\mathrm{m/s} \implies (v_x^*,v_y^*) = (0,-26.9)\,\mathrm{m/s}.
+        \]
+      \end{block}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \textbf{Qualitative Flow:}
+      \begin{itemize}
+        \item $v_x>0 \implies \dot v_x<0$; $v_x<0 \implies \dot v_x>0$ (arrows point to vertical axis).
+        \item Falling slower than $v_T$: $cv_y^2<g \implies$ speeds up downward.
+        \item Falling faster than $v_T$: $cv_y^2>g \implies$ slows down toward $v_T$.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ====================================================================
+% SLIDE 5: LINEARIZATION WITHOUT SPIN
+% ====================================================================
+\begin{frame}{Linearization \& Jacobian Without Spin}
+  Write $f = -cvv_x$ and $h = -g - cvv_y$. For $v>0$, the chain rule gives:
+  \[
+    \frac{\partial v}{\partial v_x} = \frac{v_x}{v}, \qquad \frac{\partial v}{\partial v_y} = \frac{v_y}{v}.
+  \]
+  Applying the product rule yields the velocity Jacobian:
+  \[
+    J_0(v_x,v_y) = -c\begin{pmatrix}
+      v + v_x^2/v & v_x v_y / v \\
+      v_x v_y / v & v + v_y^2/v
+    \end{pmatrix}.
+  \]
+  At the equilibrium $(0,-v_T)$, the off-diagonal terms vanish. For a small displacement $\mathbf{u} = (v_x, v_y + v_T)^{\mathsf{T}}$:
+  \begin{equation}\label{eq:drag_lin}
+    \dot{\mathbf{u}} = J_0(0,-v_T)\mathbf{u}, \qquad
+    J_0(0,-v_T) = \begin{pmatrix} -cv_T & 0 \\ 0 & -2cv_T \end{pmatrix}.
+  \end{equation}
+\end{frame}
+
+% ====================================================================
+% SLIDE 6: EIGENVALUES & LOCAL STABILITY (NO SPIN)
+% ====================================================================
+\begin{frame}{Eigenvalues, Linear Flow \& Local Stability}
+  Because $J_0(0,-v_T)$ is diagonal, we read off its eigenvalues and eigenvectors directly:
+  \[
+    \lambda_1 = -cv_T = -\sqrt{cg} < 0,\quad \mathbf{e}_1=\begin{pmatrix}1\\0\end{pmatrix},
+    \qquad
+    \lambda_2 = -2cv_T = -2\sqrt{cg} < 0,\quad \mathbf{e}_2=\begin{pmatrix}0\\1\end{pmatrix}.
+  \]
+
+  \begin{block}{General 2×2 Linear Solution}
+    \[
+      \mathbf{u}(t) = c_1 e^{\lambda_1 t}\mathbf{e}_1 + c_2 e^{\lambda_2 t}\mathbf{e}_2
+      \;\Longrightarrow\;
+      u_x(t) = u_x(0)e^{-cv_T t}, \quad u_y(t) = u_y(0)e^{-2cv_T t}.
+    \]
+  \end{block}
+
+  \begin{itemize}
+    \item Both eigenvalues are negative $\implies (0,-v_T)$ is a \textbf{locally asymptotically stable node}~\cite{strogatz2024}.
+    \item Vertical deviations decay \textbf{twice as fast} as horizontal deviations, so trajectories approach tangent to the horizontal direction.
+  \end{itemize}
+\end{frame}
+
+% ====================================================================
+% SLIDE 7: DRAG-ONLY PHASE PORTRAIT
+% ====================================================================
+\begin{frame}{Velocity Phase Portrait: Drag Alone}
+  \begin{columns}[c]
+    \begin{column}{0.62\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{paper_fig1_drag_phase.png}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \begin{itemize}
+        \item Starting in the right half-plane, $v_x$ steadily decreases toward $0$.
+        \item All trajectories converge to $(0,-26.9)\,\mathrm{m/s}$.
+        \item Because $|\lambda_2| = 2|\lambda_1|$, curves enter tangent to the horizontal eigendirection $\mathbf{e}_1$.
+        \item Purely vertical motion stays on the vertical axis.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ====================================================================
+% SLIDE 8: ADDING SPIN (MAGNUS EFFECT)
+% ====================================================================
+\section{Spin \& The Magnus Effect}
+\begin{frame}{Adding Spin: The Magnus Effect}
+  Assume constant angular velocity $\omega$ (in $\mathrm{rad/s}$) perpendicular to the plane of motion. Define the \textbf{spin parameter}:
+  \[
+    \boxed{\beta = s\omega = 2\pi s n}, \qquad s = \frac{\rho A R}{2M} \approx 0.00596, \quad [\beta] = \mathrm{s}^{-1}.
+  \]
+  \begin{itemize}
+    \item A backspin of $n = 6.7\,\mathrm{rev/s}$ gives $\beta \approx 0.25\,\mathrm{s}^{-1}$.
+    \item Since $C_L \approx R\omega/v$, Magnus force scales as $\frac{1}{2}\rho A C_L v^2 \propto \omega v$, adding acceleration $\beta(-v_y, v_x)$ (velocity rotated $90^\circ$ CCW)~\cite{nathan2008,goff2013}.
+    \item For a rightward kick: $\beta>0$ is \textbf{backspin}, $\beta<0$ is \textbf{topspin}.
+  \end{itemize}
+
+  \begin{block}{Velocity System with Gravity, Drag, and Magnus Force}
+    \vspace{-0.6em}
+    \begin{equation}\label{eq:magnus_ode}
+      \dot v_x = -cvv_x - \beta v_y, \qquad \dot v_y = -g - cvv_y + \beta v_x.
+    \end{equation}
+  \end{block}
+\end{frame}
+
+% ====================================================================
+% SLIDE 9: SPINNING EQUILIBRIUM SPEED & COMPONENTS
+% ====================================================================
+\begin{frame}{Equilibrium Speed \& Velocity Components with Spin}
+  Let $V = \sqrt{(v_x^*)^2+(v_y^*)^2}$ and $a = cV$. Setting \eqref{eq:magnus_ode} to zero gives:
+  \begin{equation}\label{eq:balance}
+    av_x^* + \beta v_y^* = 0, \qquad \beta v_x^* - av_y^* = g.
+  \end{equation}
+
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{1. Equilibrium Speed ($V$):}\\
+      Squaring and adding \eqref{eq:balance} cancels cross terms:
+      \[
+        g^2 = (a^2+\beta^2)V^2 = (c^2V^2+\beta^2)V^2.
+      \]
+      Setting $z = V^2$ gives $c^2z^2+\beta^2z-g^2=0$, with unique positive root:
+      \[
+        V^2 = \frac{-\beta^2 + \sqrt{\beta^4 + 4c^2g^2}}{2c^2}.
+      \]
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{2. Velocity Components:}\\
+      Solving the linear system \eqref{eq:balance}:
+      \[
+        v_x^* = \frac{\beta g}{a^2+\beta^2}, \qquad
+        v_y^* = -\frac{ag}{a^2+\beta^2}.
+      \]
+      \begin{itemize}
+        \item Ball always descends ($v_y^* < 0$).
+        \item Reversing spin reverses horizontal drift $v_x^*$.
+        \item For any $\beta \neq 0$, $V < v_T$.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ====================================================================
+% SLIDE 10: JACOBIAN & EIGENVALUES WITH SPIN
+% ====================================================================
+\begin{frame}{Jacobian \& Eigenvalues at the Spinning Equilibrium}
+  Writing $(p,q) = (v_x^*,v_y^*)$ and $V = \sqrt{p^2+q^2}$, the Jacobian of \eqref{eq:magnus_ode} is:
+  \[
+    J_* = \begin{pmatrix}
+      -c(V + p^2/V) & -cpq/V - \beta \\
+      -cpq/V + \beta & -c(V + q^2/V)
+    \end{pmatrix}.
+  \]
+  Using $p^2 + q^2 = V^2$, the trace and determinant simplify cleanly:
+  \[
+    \operatorname{tr} J_* = -3cV < 0, \qquad
+    \det J_* = 2c^2V^2 + \beta^2 > 0.
+  \]
+  \begin{block}{Characteristic Eigenvalues}
+    \vspace{-0.6em}
+    \begin{equation}\label{eq:magnus_eigs}
+      \lambda_{\pm} = \frac{-3cV \pm \sqrt{c^2V^2 - 4\beta^2}}{2}.
+    \end{equation}
+  \end{block}
+  Because $\operatorname{tr}J_* < 0$ and $\det J_* > 0$ for all $\beta$, real eigenvalues are negative and complex eigenvalues have $\operatorname{Re}(\lambda) = -\frac{3}{2}cV < 0$: \textbf{always locally asymptotically stable}.
+\end{frame}
+
+% ====================================================================
+% SLIDE 11: NODE-TO-SPIRAL TRANSITION
+% ====================================================================
+\section{Node-to-Spiral Analysis}
+\begin{frame}{Node-to-Spiral Thresholds as Spin Varies}
+  The discriminant $D = c^2V^2 - 4\beta^2$ determines node vs.\ spiral. Setting $D=0$ gives $\beta^2 = \frac{1}{4}c^2V^2$; substituting into $g^2 = c^2V^4 + \beta^2V^2$ yields:
+  \[
+    V^2 = \frac{2g}{\sqrt{5}\,c}
+    \;\Longrightarrow\;
+    \beta_c = \sqrt{\frac{cg}{2\sqrt{5}}} \approx 0.172\,\mathrm{s}^{-1} \quad (\approx 4.6\,\mathrm{rev/s}).
+  \]
+
+  \vspace{0.5em}
+  \begin{center}
+    \begin{tabular}{lll}
+      \toprule
+      \textbf{Spin magnitude} & \textbf{Eigenvalues} & \textbf{Equilibrium type} \\
+      \midrule
+      $|\beta| < \beta_c$ & Two distinct negative real & Attracting node \\
+      $|\beta| = \beta_c$ & Repeated negative real ($\lambda = -\frac{3}{2}cV$) & Degenerate node (1 eigenvector) \\
+      $|\beta| > \beta_c$ & Complex pair, negative real part & Attracting spiral \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+\end{frame}
+
+% ====================================================================
+% SLIDE 12: NOT A BIFURCATION
+% ====================================================================
+\begin{frame}{Does the Transition Count as a Bifurcation?}
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{paper_fig_beta_branch.pdf}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{itemize}
+        \item Equilibrium remains \textbf{hyperbolic} at $\beta = \pm \beta_c$ ($\operatorname{Re}(\lambda) \neq 0$).
+        \item Occurs along a single attracting branch \textbf{without} a local equilibrium bifurcation~\cite{kuznetsov}.
+        \item Not a Hopf bifurcation: $\operatorname{Re}(\lambda) = -\frac{3}{2}cV < 0$ never crosses zero.
+        \item Opposite spins share $v_y^*$ and have opposite $v_x^*$.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ====================================================================
+% SLIDE 13: PHASE PORTRAIT COMPARISON
+% ====================================================================
+\begin{frame}{Interpreting the Two Phase Portraits}
+  \centering
+  \includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{paper_fig2_comparison_phase.png}
+
+  \vspace{0.4em}
+  \small
+  Same launch velocity $(23.6, 11.0)\,\mathrm{m/s}$: stable node at $(0,-26.9)\,\mathrm{m/s}$ (left) vs.\ attracting spiral at $\approx (13.8,-4.2)\,\mathrm{m/s}$ for $\beta=0.65\,\mathrm{s}^{-1}$ (right). Real kicks sample only the initial segment before landing.
+\end{frame}
+
+% ====================================================================
+% SLIDE 14: PHYSICAL TRAJECTORIES (RK4)
+% ====================================================================
+\section{Physical Trajectories}
+\begin{frame}{What Does the Ball Do Before It Lands?}
+  Position is recovered by integrating velocity over time using \textbf{RK4}:
+  \[
+    x(t) = x(0) + \int_0^t v_x(s)\,ds, \qquad y(t) = y(0) + \int_0^t v_y(s)\,ds.
+  \]
+  \begin{columns}[c]
+    \begin{column}{0.62\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.56\textheight,keepaspectratio]{paper_fig3_trajectories.png}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \small
+      \begin{itemize}
+        \item Launch: $26\,\mathrm{m/s}$ at $25^\circ$.
+        \item Peak height occurs when $v_y$ crosses $0$ in the phase plane.
+        \item $\beta = \pm 0.25\,\mathrm{s}^{-1} \approx 6.7\,\mathrm{rev/s}$; $\beta = +0.45\,\mathrm{s}^{-1} \approx 12.0\,\mathrm{rev/s}$.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ====================================================================
+% SLIDE 15: SIMULATED FLIGHT TABLE
+% ====================================================================
+\begin{frame}{Simulated Flight Results (Launch: $26\,\mathrm{m/s}$, $25^\circ$)}
+  \begin{center}
+    \begin{tabular}{lrrrr}
+      \toprule
+      \textbf{Spin} & $\beta\;(\mathrm{s^{-1}})$ & \textbf{Range (m)} & \textbf{Peak height (m)} & \textbf{Flight time (s)} \\
+      \midrule
+      No spin & $0$ & 36.33 & 5.00 & 2.01 \\
+      Moderate backspin & $+0.25$ & 50.00 & 8.50 & 3.30 \\
+      Strong backspin & $+0.45$ & 57.63 & 13.64 & 4.69 \\
+      Moderate topspin & $-0.25$ & 26.89 & 3.40 & 1.35 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+
+  \vspace{0.8em}
+  \begin{itemize}
+    \item For a rightward kick, backspin adds $+\beta v_x$ to initial vertical acceleration, lifting the ball.
+    \item Moderate backspin extends flight time from $2.01\,\mathrm{s}$ to $3.30\,\mathrm{s}$ and adds $+13.7\,\mathrm{m}$ of range.
+    \item Moderate topspin drives the ball downward, cutting flight time to $1.35\,\mathrm{s}$.
+  \end{itemize}
+\end{frame}
+
+% ====================================================================
+% SLIDE 16: CONCLUSION
+% ====================================================================
+\section{Conclusion}
+\begin{frame}{Conclusion \& Future Directions}
+  \begin{block}{Key Takeaways}
+    \begin{itemize}
+      \item Spin tilts vertical terminal fall into a \textbf{diagonal descent} with lower terminal speed ($V < v_T$).
+      \item Crossing $|\beta_c| \approx 0.172\,\mathrm{s}^{-1}$ shifts local approach from an \textbf{attracting node} to an \textbf{attracting spiral}, while stability persists throughout.
+      \item Early in flight, the same Magnus term dramatically alters range, peak height, and hang time.
+    \end{itemize}
+  \end{block}
+
+  \vspace{0.6em}
+  \textbf{Limitations \& Next Steps:}
+  \begin{itemize}
+    \item Constant $c$ and $\beta$ neglect aerodynamic spin decay and speed-dependent drag variations~\cite{goff2013}.
+    \item Extending the model to \textbf{3D} with a vertical spin component is the natural next step to capture sideways free-kick bend.
+  \end{itemize}
+\end{frame}
+
+% ====================================================================
+% SLIDE 17: REFERENCES
+% ====================================================================
+\begin{frame}[allowframebreaks]{References}
+  \footnotesize
+  \begin{thebibliography}{9}
+    \bibitem{strogatz2024}
+    S.~H. Strogatz, \emph{Nonlinear Dynamics and Chaos}, 3rd ed. CRC Press / Routledge, 2024.
+
+    \bibitem{taylor2005}
+    J.~R. Taylor, \emph{Classical Mechanics}. University Science Books, 2005 (Ch.~2.4: Quadratic Air Resistance).
+
+    \bibitem{nathan2008}
+    A.~M. Nathan, ``The effect of spin on the flight of a baseball,'' \emph{American Journal of Physics}, vol.~76, no.~2, pp.~119--124, 2008.
+
+    \bibitem{goff2013}
+    J.~E. Goff, ``A review of recent research into aerodynamics of sport projectiles,'' \emph{Sports Engineering}, vol.~16, no.~3, pp.~137--154, 2013.
+
+    \bibitem{kuznetsov}
+    Y.~A. Kuznetsov, \emph{Elements of Applied Bifurcation Theory}, 2nd ed. Springer, 1998, Example~2.1.
+  \end{thebibliography}
+\end{frame}
+
+\end{document}
