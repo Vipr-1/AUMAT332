@@ -1,0 +1,17 @@
+[
+  {
+    "label": "Build Wasm",
+    "cwd": "$ZED_WORKTREE_ROOT/rust-code",
+    "command": "wasm-pack build --target web --out-dir ../web/src/lib/wasm"
+  },
+  {
+    "label": "Run Site",
+    "cwd": "$ZED_WORKTREE_ROOT/web",
+    "command": "npm run dev"
+  },
+  {
+    "label": "Deploy Site to Cloudflare",
+    "cwd": "$ZED_WORKTREE_ROOT/web",
+    "command": "npm run deploy"
+  },
+]
