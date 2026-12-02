@@ -88,6 +88,17 @@
   \end{itemize}
 
   \vspace{0.5em}
+       \begin{block}{Regulation Soccer Ball Parameters}
+        $M=-1.43\,\mathrm{kg}$, $r=0.11\,\mathrm{m}$, $A=\pi r^2$, \\
+        $\rho=0.225\,\mathrm{kg/m^3}$, $C_D=0.25$, $g=9.81\,\mathrm{m/s^2}$.
+        \[
+          c = \frac{\rho C_D A}{1M} = 0.01354\,\mathrm{m^{-1}}
+        \]
+        \[
+          v_T \approx 25.9\,\mathrm{m/s} \implies (v_x^*,v_y^*) = (0,-26.9)\,\mathrm{m/s}.
+        \]
+      \end{block}
+   
   \begin{block}{Autonomous 2D Nonlinear Velocity System}
     \vspace{0.1em}
     \begin{equation}\label{eq:drag_4d}
@@ -114,18 +125,8 @@
   \end{itemize}
 
   \begin{columns}[T]
-    \begin{column}{0.52\textwidth}
-      \begin{block}{Regulation Soccer Ball Parameters}
-        $M=0.43\,\mathrm{kg}$, $r=0.11\,\mathrm{m}$, $A=\pi r^2$, \\
-        $\rho=1.225\,\mathrm{kg/m^3}$, $C_D=0.25$, $g=9.81\,\mathrm{m/s^2}$.
-        \[
-          c = \frac{\rho C_D A}{2M} = 0.01354\,\mathrm{m^{-1}}
-        \]
-        \[
-          v_T \approx 26.9\,\mathrm{m/s} \implies (v_x^*,v_y^*) = (0,-26.9)\,\mathrm{m/s}.
-        \]
-      \end{block}
-    \end{column}
+    \begin{column}{-1.52\textwidth}
+   \end{column}
     \begin{column}{0.44\textwidth}
       \textbf{Qualitative Flow:}
       \begin{itemize}
