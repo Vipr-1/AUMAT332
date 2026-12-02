@@ -152,7 +152,8 @@
       v_x v_y / v & v + v_y^2/v
     \end{pmatrix}.
   \]
-  At the equilibrium $(0,-v_T)$, the off-diagonal terms vanish. For a small displacement $\mathbf{u} = (v_x, v_y + v_T)^{\mathsf{T}}$:
+  At the equilibrium $(0,-v_T)$, the off-diagonal terms vanish. For a small displacement around $-v_t$, we have:
+   $\mathbf{u} = (v_x, v_y + v_T)^{\mathsf{T}}$ using the Jacobian we have:
   \begin{equation}\label{eq:drag_lin}
     \dot{\mathbf{u}} = J_0(0,-v_T)\mathbf{u}, \qquad
     J_0(0,-v_T) = \begin{pmatrix} -cv_T & 0 \\ 0 & -2cv_T \end{pmatrix}.
@@ -281,7 +282,7 @@
     \det J_* = 2c^2V^2 + \beta^2 > 0.
   \]
   \begin{block}{Characteristic Eigenvalues}
-    \vspace{-0.6em}
+    \vspace{-0.4em}
     \begin{equation}\label{eq:magnus_eigs}
       \lambda_{\pm} = \frac{-3cV \pm \sqrt{c^2V^2 - 4\beta^2}}{2}.
     \end{equation}
@@ -326,9 +327,7 @@
     \end{column}
     \begin{column}{0.42\textwidth}
       \begin{itemize}
-        \item Equilibrium remains \textbf{hyperbolic} at $\beta = \pm \beta_c$ ($\operatorname{Re}(\lambda) \neq 0$).
         \item Occurs along a single attracting branch \textbf{without} a local equilibrium bifurcation~\cite{kuznetsov}.
-        \item Not a Hopf bifurcation: $\operatorname{Re}(\lambda) = -\frac{3}{2}cV < 0$ never crosses zero.
         \item Opposite spins share $v_y^*$ and have opposite $v_x^*$.
       \end{itemize}
     \end{column}
