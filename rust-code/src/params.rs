@@ -1,3 +1,5 @@
+use std::f64;
+
 use crate::{distance::Distance, state::State, velocity::Velocity};
 
 pub struct Params {
@@ -27,13 +29,56 @@ pub struct Params {
 }
 
 impl Params {
-    pub fn new(gravity: f64, drag: f64, spin: f64) -> Self {
+    pub fn new(
+        gravity: f64,
+        air_density: f64,
+        drag_coeff: f64,
+        radius: f64,
+        mass: f64,
+        rev_per_sec: f64,
+    ) -> Self {
+        let s = Self::compute_spin(air_density, radius, mass);
         Self {
+            drag: Self::compute_drag(air_density, drag_coeff, radius, mass),
+            spin: Self::beta_from_rps(s, rev_per_sec),
             gravity,
-            drag,
-            spin,
         }
     }
+
+    /// Computes the quadratic drag parameter:
+    ///
+    /// c = p * C(D) * A / 2 * M
+    ///
+    /// A = pi*r^2, which is the ball's cross-sectional area.
+    ///
+    /// M is the mass of the Ball, i.g 0.43kg
+    ///
+    /// C(D) is the drag coefficient, i.g. 0.25
+    ///
+    /// p is the air density, i.g. 1.225 kg/m^3.
+    pub fn compute_drag(air_density: f64, drag_coeff: f64, radius: f64, mass: f64) -> f64 {
+        let area = f64::consts::PI * radius.powi(2);
+        (air_density * drag_coeff * area) / (2.0 * mass)
+    }
+
+    /// Computes the spin coefficient:
+    ///
+    /// s = p * pi * r^3 / 2 * M
+    ///
+    /// r = radius of the ball
+    ///
+    /// M is the mass of the Ball, i.g 0.43kg
+    ///
+    /// p is the air density, i.g. 1.225 kg/m^3.
+    pub fn compute_spin(air_density: f64, radius: f64, mass: f64) -> f64 {
+        (air_density * f64::consts::PI * radius.powi(3)) / (2.0 * mass)
+    }
+
+    /// Converts signed spin rate n (rev/s) to beta (s^-1) for any spin coefficient s
+    pub fn beta_from_rps(spin: f64, rev_per_sec: f64) -> f64 {
+        2.0 * f64::consts::PI * spin * rev_per_sec
+    }
+
     /// Computes instantaneous rates of change (dx/dt, dy/dt, dvx/dt, dvy/dt)
     ///
     /// This is just x_dot of x where x is a given state.
@@ -62,15 +107,28 @@ mod tests {
     use super::*;
 
     const EPS: f64 = 1e-10;
+    const G: f64 = 9.81;
+    const RHO: f64 = 1.225;
+    const CD: f64 = 0.25;
+    const RADIUS: f64 = 0.11;
+    const MASS: f64 = 0.43;
 
     fn assert_close(a: f64, b: f64) {
         assert!((a - b).abs() < EPS, "expected {b}, got {a}");
     }
 
     #[test]
+    fn computes_soccer_ball_drag_and_spin_coeff() {
+        let c = Params::compute_drag(RHO, CD, RADIUS, MASS);
+        let s = Params::compute_spin(RHO, RADIUS, MASS);
+
+        assert!((c - 0.01354).abs() < 1e-5, "expected ~0.01354, got {c}");
+        assert!((s - 0.00596).abs() < 1e-5, "expected ~0.00596, got {s}");
+    }
+
+    #[test]
     fn derivative_at_20_0_without_spin() {
-        // Paper Section 2: at (20, 0) with beta = 0, arrow is (-400c, -g)
-        let params = Params::new(9.81, 0.01354, 0.0);
+        let params = Params::new(G, RHO, CD, RADIUS, MASS, 0.0);
         let state = State {
             velocity: Velocity::new(20.0, 0.0),
             distance: Distance::default(),
@@ -79,32 +137,28 @@ mod tests {
         let deriv = params.derive(state);
         assert_close(deriv.distance.horizontal, 20.0);
         assert_close(deriv.distance.height, 0.0);
-        assert_close(deriv.velocity.horizontal, -400.0 * 0.01354);
-        assert_close(deriv.velocity.vertical, -9.81);
+        assert_close(deriv.velocity.horizontal, -400.0 * params.drag);
+        assert_close(deriv.velocity.vertical, -G);
     }
 
     #[test]
     fn derivative_at_20_0_with_spin() {
-        // Paper Section 4: at (20, 0), Magnus adds (0, 20 * beta)
-        let beta = 0.25;
-        let params = Params::new(9.81, 0.01354, beta);
+        // ~6.678 rev/s gives beta ≈ 0.25 s^-1
+        let params = Params::new(G, RHO, CD, RADIUS, MASS, 6.678);
         let state = State {
             velocity: Velocity::new(20.0, 0.0),
             distance: Distance::default(),
         };
 
         let deriv = params.derive(state);
-        assert_close(deriv.velocity.horizontal, -400.0 * 0.01354);
-        assert_close(deriv.velocity.vertical, -9.81 + 20.0 * beta);
+        assert_close(deriv.velocity.horizontal, -400.0 * params.drag);
+        assert_close(deriv.velocity.vertical, -G + 20.0 * params.spin);
     }
 
     #[test]
     fn zero_derivative_at_spin_free_terminal_velocity() {
-        // Paper Section 3: (0, -sqrt(g/c)) is a fixed point when beta = 0
-        let g: f64 = 9.81;
-        let c: f64 = 0.01354;
-        let v_t = (g / c).sqrt();
-        let params = Params::new(g, c, 0.0);
+        let params = Params::new(G, RHO, CD, RADIUS, MASS, 0.0);
+        let v_t = (G / params.drag).sqrt();
         let state = State {
             velocity: Velocity::new(0.0, -v_t),
             distance: Distance::default(),
