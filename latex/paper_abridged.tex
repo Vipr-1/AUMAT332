@@ -1,0 +1,280 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[margin=0.65in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{mathpazo}
+\usepackage{titlesec}
+\usepackage{hyperref}
+
+% --- Color Palette (matching presentation) ---
+\definecolor{primary}{RGB}{29, 78, 216}
+\definecolor{navy}{RGB}{15, 23, 42}
+\definecolor{muted}{RGB}{71, 85, 105}
+\definecolor{softbg}{RGB}{241, 245, 249}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary
+}
+
+% --- Section & Typography Formatting ---
+\titleformat{\section}
+  {\large\bfseries\color{navy}}
+  {\color{primary}\thesection.}{0.5em}{}
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{primary}}
+  {\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{0.6em}{0.2em}
+\titlespacing*{\subsection}{0pt}{0.6em}{0.2em}
+
+\setlength{\parskip}{0.25em}
+\setlength{\parindent}{0pt}
+
+\newcommand{\vect}[1]{\mathbf{#1}}
+
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\setlength{\abovedisplayshortskip}{2pt}
+\setlength{\belowdisplayshortskip}{2pt}
+
+\begin{document}
+\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}
+\setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{2pt}
+
+% --- Title Header ---
+\begin{center}
+  {\Large\bfseries\color{navy} Fundamental Derivations for the Spinning Soccer Ball:\\[0.2em]
+  Chain Rule, Jacobians, and Local Stability Analysis}\\[0.4em]
+  {\normalsize Damon Pashko \quad $\cdot$ \quad Gilbert Otto Eyango \quad $\cdot$ \quad Shawn Inte}\\[0.2em]
+  {\small\color{muted} November 2026}
+\end{center}
+
+% ====================================================================
+\section{Governing Velocity System}
+% ====================================================================
+Let $x(t)$ and $y(t)$ denote horizontal distance and height, with velocity components $(v_x, v_y) = (\dot{x}, \dot{y})$ and speed $v = \sqrt{v_x^2 + v_y^2}$. Under gravity $g > 0$, quadratic drag with parameter $c = \frac{\rho C_D A}{2M} > 0$~\cite{taylor2005}, and constant spin parameter $\beta = s\omega = 2\pi s n$ (where $s = \frac{\rho A R}{2M}$)~\cite{nathan2008,goff2013}, Newton's second law decouples from position into an autonomous two-dimensional nonlinear velocity system:
+\begin{equation}\label{eq:full_ode}
+  \dot{v}_x = f(v_x, v_y) = -c v v_x - \beta v_y, \qquad
+  \dot{v}_y = h(v_x, v_y) = -g - c v v_y + \beta v_x.
+\end{equation}
+For a regulation soccer ball ($M = 0.43\,\mathrm{kg}$, $r = 0.11\,\mathrm{m}$, $\rho = 1.225\,\mathrm{kg/m^3}$, $C_D = 0.25$, $g = 9.81\,\mathrm{m/s^2}$), we have $c = 0.01354\,\mathrm{m^{-1}}$ and $s \approx 0.00596$. Setting $\beta = 0$ recovers the drag-only system.
+
+% ====================================================================
+\section{Chain Rule, Product Rule, and the Velocity Jacobian}
+% ====================================================================
+Linearizing \eqref{eq:full_ode} around any equilibrium requires the Jacobian matrix of partial derivatives of $(f, h)$ with respect to $(v_x, v_y)$. Because $v = (v_x^2 + v_y^2)^{1/2}$ depends on both velocity components, differentiating the drag terms requires the multivariable chain rule followed by the product rule.
+
+\subsection{Partial Derivatives of Speed (Chain Rule)}
+For any nonzero velocity ($v > 0$), write $v = u^{1/2}$ with $u(v_x, v_y) = v_x^2 + v_y^2$. By the chain rule:
+\begin{equation}\label{eq:chain_rule}
+  \frac{\partial v}{\partial v_x}
+  = \frac{1}{2}(v_x^2 + v_y^2)^{-1/2} \cdot \frac{\partial}{\partial v_x}(v_x^2 + v_y^2)
+  = \frac{2v_x}{2\sqrt{v_x^2 + v_y^2}}
+  = \frac{v_x}{v},
+  \qquad
+  \frac{\partial v}{\partial v_y}
+  = \frac{v_y}{v}.
+\end{equation}
+Note that $v$ is not differentiable at the origin $(0,0)$; however, every equilibrium of \eqref{eq:full_ode} satisfies $v > 0$ because $\dot{v}_y(0,0) = -g \neq 0$, so \eqref{eq:chain_rule} is always valid near an equilibrium.
+
+\subsection{Entries of the Jacobian (Product Rule)}
+First consider the drag-only vector field $f_0 = -cvv_x$ and $h_0 = -g - cvv_y$. Applying the product rule and substituting \eqref{eq:chain_rule} yields the four partial derivatives:
+\begin{align*}
+  \frac{\partial f_0}{\partial v_x}
+  &= -c\left(\frac{\partial v}{\partial v_x} v_x + v \frac{\partial v_x}{\partial v_x}\right)
+   = -c\left(\frac{v_x^2}{v} + v\right),
+  &
+  \frac{\partial f_0}{\partial v_y}
+  &= -c\left(\frac{\partial v}{\partial v_y} v_x + v \cdot 0\right)
+   = -c\,\frac{v_x v_y}{v}, \\
+  \frac{\partial h_0}{\partial v_x}
+  &= -c\left(\frac{\partial v}{\partial v_x} v_y + v \cdot 0\right)
+   = -c\,\frac{v_x v_y}{v},
+  &
+  \frac{\partial h_0}{\partial v_y}
+  &= -c\left(\frac{\partial v}{\partial v_y} v_y + v \frac{\partial v_y}{\partial v_y}\right)
+   = -c\left(\frac{v_y^2}{v} + v\right).
+\end{align*}
+Assembling these into matrix form gives the symmetric drag-only Jacobian:
+\begin{equation}\label{eq:J0}
+  J_0(v_x, v_y) = -c
+  \begin{pmatrix}
+    v + v_x^2/v & v_x v_y / v \\
+    v_x v_y / v & v + v_y^2/v
+  \end{pmatrix}.
+\end{equation}
+Adding the Magnus terms $(-\beta v_y, +\beta v_x)$ is a purely linear perturbation. Its partial derivatives contribute the constant skew-symmetric matrix $\begin{pmatrix} 0 & -\beta \\ \beta & 0 \end{pmatrix}$, yielding the full Jacobian:
+\begin{equation}\label{eq:J_full}
+  J(v_x, v_y) = J_0(v_x, v_y) + \begin{pmatrix} 0 & -\beta \\ \beta & 0 \end{pmatrix}
+  = \begin{pmatrix}
+      -c(v + v_x^2/v) & -cv_x v_y/v - \beta \\
+      -cv_x v_y/v + \beta & -c(v + v_y^2/v)
+    \end{pmatrix}.
+\end{equation}
+
+% ====================================================================
+\section{Spin-Free Equilibrium and Linear Solution ($\beta = 0$)}
+% ====================================================================
+Setting $\dot{v}_x = \dot{v}_y = 0$ in \eqref{eq:full_ode} with $\beta = 0$ gives $-cvv_x = 0$. Since $c > 0$ and $v > 0$, we must have $v_x^* = 0$, which reduces $v$ to $|v_y|$. Substituting into $-g - c|v_y|v_y = 0$ requires $v_y < 0$ (so $|v_y| = -v_y$), giving:
+\[
+  -g + c(v_y^*)^2 = 0 \implies v_y^* = -\sqrt{\frac{g}{c}} = -v_T \approx -26.9\,\mathrm{m/s}.
+\]
+Evaluating \eqref{eq:J0} at $(v_x^*, v_y^*) = (0, -v_T)$ (where $v = v_T$ and $v_x^* v_y^* = 0$) eliminates the off-diagonal terms and gives a diagonal matrix:
+\[
+  J_0(0, -v_T) = -c\begin{pmatrix} v_T + 0 & 0 \\ 0 & v_T + v_T^2/v_T \end{pmatrix}
+  = \begin{pmatrix} -c v_T & 0 \\ 0 & -2 c v_T \end{pmatrix}.
+\]
+Because $J_0(0, -v_T)$ is diagonal, its eigenvalues and eigenvectors are read off directly using $c v_T = \sqrt{cg}$:
+\[
+  \lambda_1 = -cv_T = -\sqrt{cg} < 0, \quad \vect{e}_1 = \begin{pmatrix} 1 \\ 0 \end{pmatrix};
+  \qquad
+  \lambda_2 = -2cv_T = -2\sqrt{cg} < 0, \quad \vect{e}_2 = \begin{pmatrix} 0 \\ 1 \end{pmatrix}.
+\]
+For a small displacement $\vect{u}(t) = (v_x(t),\, v_y(t) + v_T)^{\mathsf{T}}$, the linearized system $\dot{\vect{u}} = J_0(0,-v_T)\vect{u}$ decouples into $\dot{u}_x = -cv_T u_x$ and $\dot{u}_y = -2cv_T u_y$, with general solution
+\[
+  \vect{u}(t) = u_x(0) e^{-cv_T t}\vect{e}_1 + u_y(0) e^{-2cv_T t}\vect{e}_2.
+\]
+Since both eigenvalues are strictly negative, $(0, -v_T)$ is a \textbf{locally asymptotically stable node}~\cite{strogatz2024}. Moreover, $|\lambda_2| = 2|\lambda_1|$ implies vertical perturbations decay twice as fast as horizontal ones, forcing trajectories to enter the equilibrium tangent to the horizontal eigendirection $\vect{e}_1$.
+
+% ====================================================================
+\section{Spinning Equilibrium Derivation ($\beta \neq 0$)}
+% ====================================================================
+Let $(p, q) = (v_x^*, v_y^*)$ denote an equilibrium of \eqref{eq:full_ode}, with equilibrium speed $V = \sqrt{p^2 + q^2}$ and shorthand $a = cV > 0$. Setting $\dot{v}_x = \dot{v}_y = 0$ produces the force-balance equations:
+\begin{equation}\label{eq:balance}
+  a p + \beta q = 0, \qquad \beta p - a q = g.
+\end{equation}
+
+\subsection{Closed-Form Equilibrium Speed ($V$)}
+Because $a$ itself depends on $V$, we first eliminate $p$ and $q$ by squaring both equations in \eqref{eq:balance} and adding them. The cross terms $\pm 2a\beta pq$ cancel identically:
+\[
+  g^2 = (ap + \beta q)^2 + (\beta p - aq)^2
+      = (a^2 + \beta^2)(p^2 + q^2)
+      = (c^2 V^2 + \beta^2) V^2.
+\]
+Setting $z = V^2 > 0$ yields the quadratic equation $c^2 z^2 + \beta^2 z - g^2 = 0$. Since the product of its roots is $-g^2/c^2 < 0$, there is a unique positive root:
+\begin{equation}\label{eq:V2}
+  V^2 = \frac{-\beta^2 + \sqrt{\beta^4 + 4c^2 g^2}}{2c^2}.
+\end{equation}
+From $c^2 V^4 + \beta^2 V^2 = g^2$, any nonzero spin gives $\beta^2 V^2 > 0$, so $c^2 V^4 < g^2 \implies V^2 < g/c = v_T^2$. Thus, spin strictly reduces terminal speed ($V < v_T$).
+
+\subsection{Equilibrium Velocity Components}
+With $V$ (and hence $a = cV$) fixed by \eqref{eq:V2}, system \eqref{eq:balance} is a $2\times 2$ linear system:
+\[
+  \begin{pmatrix} a & \beta \\ \beta & -a \end{pmatrix}
+  \begin{pmatrix} p \\ q \end{pmatrix}
+  = \begin{pmatrix} 0 \\ g \end{pmatrix}.
+\]
+Its determinant is $-(a^2 + \beta^2) < 0$. Inverting the matrix gives the unique equilibrium components:
+\begin{equation}\label{eq:eq_comps}
+  \begin{pmatrix} p \\ q \end{pmatrix}
+  = \frac{1}{-(a^2 + \beta^2)}
+    \begin{pmatrix} -a & -\beta \\ -\beta & a \end{pmatrix}
+    \begin{pmatrix} 0 \\ g \end{pmatrix}
+  \implies
+  v_x^* = \frac{\beta g}{a^2 + \beta^2}, \qquad
+  v_y^* = -\frac{a g}{a^2 + \beta^2}.
+\end{equation}
+Because $a > 0$ and $g > 0$, $v_y^* < 0$ for all $\beta$ (the ball always descends), while $v_x^*$ is an odd function of $\beta$ (reversing spin reverses horizontal terminal drift without changing $V$ or $v_y^*$).
+
+% ====================================================================
+\section{Eigenvalues, Stability, and the Node-to-Spiral Threshold}
+% ====================================================================
+Evaluating the full Jacobian \eqref{eq:J_full} at the equilibrium $(p, q)$ gives
+\[
+  J_* = J(p, q) =
+  \begin{pmatrix}
+    -c(V + p^2/V) & -cpq/V - \beta \\
+    -cpq/V + \beta & -c(V + q^2/V)
+  \end{pmatrix}.
+\]
+Rather than computing eigenvalues directly from $p$ and $q$, we exploit the identity $p^2 + q^2 = V^2$ to collapse the trace and determinant into functions of $V$ and $\beta$ alone.
+
+\subsection{Trace and Determinant Simplification}
+Summing the diagonal entries:
+\begin{equation}\label{eq:trace}
+  \operatorname{tr} J_*
+  = -c\left(V + \frac{p^2}{V} + V + \frac{q^2}{V}\right)
+  = -c\left(2V + \frac{p^2 + q^2}{V}\right)
+  = -c\left(2V + \frac{V^2}{V}\right)
+  = -3cV < 0.
+\end{equation}
+For the determinant, expand the diagonal product and apply the difference-of-squares identity to the off-diagonal product:
+\begin{align}
+  \det J_*
+  &= c^2\!\left(V + \frac{p^2}{V}\right)\!\left(V + \frac{q^2}{V}\right)
+     - \left(-\frac{cpq}{V} - \beta\right)\!\left(-\frac{cpq}{V} + \beta\right) \nonumber \\
+  &= c^2\!\left(V^2 + p^2 + q^2 + \frac{p^2 q^2}{V^2}\right)
+     - \left(\frac{c^2 p^2 q^2}{V^2} - \beta^2\right)
+   = 2c^2 V^2 + \beta^2 > 0. \label{eq:det}
+\end{align}
+The quadratic cross-term $c^2 p^2 q^2 / V^2$ cancels completely.
+
+\subsection{Characteristic Eigenvalues and Universal Local Stability}
+The characteristic polynomial $\lambda^2 - (\operatorname{tr} J_*)\lambda + \det J_* = 0$ becomes $\lambda^2 + 3cV\lambda + (2c^2 V^2 + \beta^2) = 0$. Its discriminant simplifies cleanly:
+\[
+  D = (3cV)^2 - 4(2c^2 V^2 + \beta^2) = 9c^2 V^2 - 8c^2 V^2 - 4\beta^2 = c^2 V^2 - 4\beta^2,
+\]
+giving the eigenvalues
+\begin{equation}\label{eq:eigs}
+  \lambda_{\pm} = \frac{-3cV \pm \sqrt{c^2 V^2 - 4\beta^2}}{2}.
+\end{equation}
+Because $\operatorname{tr} J_* = -3cV < 0$ and $\det J_* = 2c^2 V^2 + \beta^2 > 0$ for every $\beta \in \mathbb{R}$, both eigenvalues always have strictly negative real part ($\operatorname{Re}(\lambda_\pm) < 0$). Therefore, the equilibrium is \textbf{locally asymptotically stable for all spin rates}.
+
+\subsection{Exact Critical Spin $\beta_c$ and Non-Bifurcation Proof}
+The transition from real to complex eigenvalues occurs when the discriminant vanishes:
+\[
+  D = 0 \iff c^2 V^2 = 4\beta^2 \iff \beta^2 = \frac{1}{4}c^2 V^2.
+\]
+Substituting $\beta^2 = \frac{1}{4}c^2 V^2$ into the speed relation $g^2 = c^2 V^4 + \beta^2 V^2$ eliminates $\beta$:
+\[
+  g^2 = c^2 V^4 + \frac{1}{4}c^2 V^4 = \frac{5}{4}c^2 V^4
+  \implies V^2 = \frac{2g}{\sqrt{5}\,c}.
+\]
+Substituting $V^2$ back into $\beta_c^2 = \frac{1}{4}c^2 V^2$ yields the closed-form critical spin threshold:
+\begin{equation}\label{eq:beta_c}
+  \beta_c = \sqrt{\frac{c g}{2\sqrt{5}}} \approx 0.172\,\mathrm{s^{-1}}
+  \qquad \left(n_c = \frac{\beta_c}{2\pi s} \approx 4.6\,\mathrm{rev/s}\right).
+\end{equation}
+
+\begin{center}
+  \small
+  \begin{tabular}{llll}
+    \toprule
+    \textbf{Regime} & \textbf{Discriminant $D$} & \textbf{Eigenvalues $\lambda_\pm$} & \textbf{Equilibrium Classification} \\
+    \midrule
+    $|\beta| < \beta_c$ & $D > 0$ & Two distinct negative real & Attracting node \\
+    $|\beta| = \beta_c$ & $D = 0$ & Repeated negative real ($-\frac{3}{2}cV$) & Degenerate node (1 eigenvector) \\
+    $|\beta| > \beta_c$ & $D < 0$ & Complex conjugate, $\operatorname{Re}(\lambda) = -\frac{3}{2}cV$ & Attracting spiral \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+Two structural remarks conclude the analysis:
+\begin{enumerate}
+  \item \textbf{Single eigenvector at $|\beta| = \beta_c$:} A repeated eigenvalue $\lambda = -\frac{3}{2}cV$ has two independent eigenvectors only if $J_* = -\frac{3}{2}cV I$, which requires both off-diagonal entries of $J_*$ to vanish simultaneously. Since $(-cpq/V + \beta) - (-cpq/V - \beta) = 2\beta \neq 0$, this is impossible, confirming a defective (degenerate) node.
+  \item \textbf{Not a bifurcation:} A local equilibrium bifurcation (e.g., saddle-node or Hopf) requires the equilibrium to lose hyperbolicity—that is, at least one eigenvalue must cross the imaginary axis ($\operatorname{Re}(\lambda) = 0$)~\cite{kuznetsov}. Here, $\operatorname{Re}(\lambda_\pm) = -\frac{3}{2}cV < 0$ at $|\beta| = \beta_c$ and for all $\beta \in \mathbb{R}$. The node-to-spiral change is therefore a smooth topological transition along a single hyperbolic attracting branch, not a bifurcation.
+\end{enumerate}
+
+% ====================================================================
+\footnotesize
+\begin{thebibliography}{9}
+\setlength{\itemsep}{0pt}
+  \small
+  \bibitem{strogatz2024}
+  S.~H. Strogatz, \emph{Nonlinear Dynamics and Chaos}, 3rd ed. CRC Press / Routledge, 2024.
+  \bibitem{taylor2005}
+  J.~R. Taylor, \emph{Classical Mechanics}. University Science Books, 2005 (Ch.~2.4).
+  \bibitem{nathan2008}
+  A.~M. Nathan, ``The effect of spin on the flight of a baseball,'' \emph{American Journal of Physics}, vol.~76, no.~2, pp.~119--124, 2008.
+  \bibitem{goff2013}
+  J.~E. Goff, ``A review of recent research into aerodynamics of sport projectiles,'' \emph{Sports Engineering}, vol.~16, no.~3, pp.~137--154, 2013.
+  \bibitem{kuznetsov}
+  Y.~A. Kuznetsov, \emph{Elements of Applied Bifurcation Theory}, 2nd ed. Springer, 1998, Example~2.1.
+\end{thebibliography}
+
+\end{document}
