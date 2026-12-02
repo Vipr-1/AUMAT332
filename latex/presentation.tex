@@ -87,27 +87,35 @@
     \item Quadratic drag contributes $-cv(v_x,v_y)$ with $c>0$~\cite{taylor2005}, giving magnitude $cv^2$ opposing motion.
   \end{itemize}
 
-  \vspace{0.5em}
-       \begin{block}{Regulation Soccer Ball Parameters}
-        $M=-1.43\,\mathrm{kg}$, $r=0.11\,\mathrm{m}$, $A=\pi r^2$, \\
-        $\rho=0.225\,\mathrm{kg/m^3}$, $C_D=0.25$, $g=9.81\,\mathrm{m/s^2}$.
-        \[
-          c = \frac{\rho C_D A}{1M} = 0.01354\,\mathrm{m^{-1}}
-        \]
-        \[
-          v_T \approx 25.9\,\mathrm{m/s} \implies (v_x^*,v_y^*) = (0,-26.9)\,\mathrm{m/s}.
-        \]
+  \vspace{0.3em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Autonomous 2D Nonlinear Velocity System}
+        \vspace{-0.3em}
+        \begin{equation}\label{eq:drag_4d}
+          \begin{gathered}
+            \dot v_x = -cvv_x, \quad \dot v_y = -g - cvv_y, \\
+            v = \sqrt{v_x^2 + v_y^2}.
+          \end{gathered}
+        \end{equation}
       \end{block}
-   
-  \begin{block}{Autonomous 2D Nonlinear Velocity System}
-    \vspace{0.1em}
-    \begin{equation}\label{eq:drag_4d}
-      \dot v_x = -cvv_x, \qquad \dot v_y = -g - cvv_y, \qquad v = \sqrt{v_x^2 + v_y^2}.
-    \end{equation}
-  \end{block}
 
-  \vspace{0.5em}
-  \textbf{Phase-plane example:} At $(v_x,v_y)=(20,0)\,\mathrm{m/s}$, we have $v=20$, so the vector is $(-400c,-g)$—horizontal speed decreases while downward velocity grows.
+      \vspace{0.5em}
+      \textbf{Phase-plane example:} At $(v_x,v_y)=(20,0)\,\mathrm{m/s}$, we have $v=20$, so the vector is $(-400c,-g)$—horizontal speed decreases while downward velocity grows.
+    \end{column}
+    \hfill
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Regulation Soccer Ball Parameters}
+        \small
+        $M=0.43\,\mathrm{kg}$, $r=0.11\,\mathrm{m}$, $A=\pi r^2$,\\
+        $\rho=1.225\,\mathrm{kg/m^3}$, $C_D=0.25$, $g=9.81\,\mathrm{m/s^2}$.
+        \begin{gather*}
+          c = \frac{\rho C_D A}{2M} = 0.01354\,\mathrm{m^{-1}}, \\
+          v_T \approx 26.9\,\mathrm{m/s} \implies (v_x^*,v_y^*) = (0,-26.9)\,\mathrm{m/s}.
+        \end{gather*}
+      \end{block}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 % ====================================================================
@@ -124,18 +132,14 @@
     \]
   \end{itemize}
 
-  \begin{columns}[T]
-    \begin{column}{-1.52\textwidth}
-   \end{column}
-    \begin{column}{0.44\textwidth}
-      \textbf{Qualitative Flow:}
-      \begin{itemize}
-        \item $v_x>0 \implies \dot v_x<0$; $v_x<0 \implies \dot v_x>0$ (arrows point to vertical axis).
-        \item Falling slower than $v_T$: $cv_y^2<g \implies$ speeds up downward.
-        \item Falling faster than $v_T$: $cv_y^2>g \implies$ slows down toward $v_T$.
-      \end{itemize}
-    \end{column}
-  \end{columns}
+  \vspace{0.4em}
+  \begin{block}{Qualitative Flow}
+    \begin{itemize}
+      \item $v_x>0 \implies \dot v_x<0$; $v_x<0 \implies \dot v_x>0$ (arrows point to vertical axis).
+      \item Falling slower than $v_T$: $cv_y^2<g \implies$ speeds up downward.
+      \item Falling faster than $v_T$: $cv_y^2>g \implies$ slows down toward $v_T$.
+    \end{itemize}
+  \end{block}
 \end{frame}
 
 % ====================================================================
