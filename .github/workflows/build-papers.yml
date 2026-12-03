@@ -1,11 +1,15 @@
 name: Build LaTeX PDF
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - master
     paths:
       - 'latex/**/*.tex'
+
+permissions:
+  contents: write
 
 jobs:
   build_latex:
@@ -32,10 +36,11 @@ jobs:
           args: -pdf -file-line-error -halt-on-error -interaction=nonstopmode -outdir=build
           continue_on_error: true
 
-      - name: Upload compiled PDFs as artifacts
+      - name: Upload raw PDFs to GitHub Release
         if: steps.changed-tex.outputs.any_changed == 'true'
-        uses: actions/upload-artifact@v4
+        uses: softprops/action-gh-release@v2
         with:
-          name: compiled-pdfs
-          path: "latex/build/**/*.pdf"
-          if-no-files-found: warn
+          tag_name: latest-pdfs
+          name: Latest Compiled PDFs
+          files: latex/build/**/*.pdf
+          make_latest: true
