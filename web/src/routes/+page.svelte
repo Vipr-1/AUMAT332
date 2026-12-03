@@ -20,14 +20,26 @@
       });
     }
 
-    // 2. Active Slider Trajectory
-    if (sim.activeTraj) {
+    // 2. Active Slider Trajectory + Peak Height Marker
+    if (sim.activeTraj && sim.activeTraj.points.length > 0) {
+      const pts = sim.activeTraj.points;
       traces.push({
-        x: sim.activeTraj.points.map((p) => p.distance.horizontal),
-        y: sim.activeTraj.points.map((p) => p.distance.height),
+        x: pts.map((p) => p.distance.horizontal),
+        y: pts.map((p) => p.distance.height),
         mode: 'lines',
         line: { color: '#1d4ed8', width: 4 },
         name: `Active Kick (n=${sim.revPerSec.toFixed(1)} rev/s)`
+      });
+
+      const peakPt = pts.reduce((best, p) =>
+        p.distance.height > best.distance.height ? p : best
+      );
+      traces.push({
+        x: [peakPt.distance.horizontal],
+        y: [peakPt.distance.height],
+        mode: 'markers',
+        marker: { color: '#f97316', size: 9, line: { color: '#fff', width: 1.5 } },
+        name: `Peak (${peakPt.distance.horizontal.toFixed(1)}m, ${peakPt.distance.height.toFixed(1)}m)`
       });
     }
 
@@ -35,7 +47,11 @@
   });
 
   let layout = $derived<Partial<Layout>>({
-    title: { text: `Physical Trajectory (v₀ = ${sim.speed0} m/s, θ₀ = ${sim.angleDeg}°)` },
+    title: {
+      text: `Physical Trajectory (v₀ = ${sim.speed0.toFixed(1)} m/s, θ₀ = ${sim.angleDeg.toFixed(1)}°)`,
+      x: 0.02,
+      xanchor: 'left'
+    },
     xaxis: { title: { text: 'Horizontal Distance x (m)' }, rangemode: 'nonnegative' },
     yaxis: { title: { text: 'Height y (m)' }, rangemode: 'nonnegative' }
   });

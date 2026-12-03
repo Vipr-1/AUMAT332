@@ -1,9 +1,25 @@
 <script lang="ts">
   import type { Data, Layout } from 'plotly.js-dist-min';
   import { useSimContext } from '#lib/sim.svelte.ts';
-  import PlotlyChart from '#components/PlotlyChart.svelte';
+  import PlotlyChart, { type AxisBounds } from '#components/PlotlyChart.svelte';
 
   const sim = useSimContext();
+
+  let userBounds = $state<AxisBounds>({});
+
+  let defaultBounds = $derived.by(() => {
+    const eigs = sim.stability?.eigenvalues;
+    const minRe = eigs ? Math.min(eigs[0].real, eigs[1].real) : -1.0;
+    const maxIm = eigs ? Math.max(Math.abs(eigs[0].imaginary), Math.abs(eigs[1].imaginary)) : 0.5;
+
+    const xMin = Math.min(-1.5, minRe * 1.35);
+    const ySpan = Math.max(1.0, maxIm * 1.4);
+
+    return {
+      xRange: [xMin, Math.abs(xMin) * 0.2] as [number, number],
+      yRange: [-ySpan, ySpan] as [number, number]
+    };
+  });
 
   let data = $derived.by<Data[]>(() => {
     const eigs = sim.stability?.eigenvalues;
@@ -15,7 +31,7 @@
         y: [eigs[0].imaginary, eigs[1].imaginary],
         mode: 'markers+text',
         text: ['λ₊', 'λ₋'],
-        textposition: ['top right', 'bottom right'],
+        textposition: ['top left', 'bottom left'],
         marker: {
           color: sim.stabilityKind === 'AttractingSpiral' ? '#7c3aed' : '#1d4ed8',
           size: 13
@@ -26,23 +42,53 @@
   });
 
   let layout = $derived<Partial<Layout>>({
-    title: { text: 'Jacobian Eigenvalues in the Complex Plane (Re(λ) < 0 Always)' },
-    xaxis: { title: { text: 'Real Part Re(λ) [Decay Rate]' }, range: [-1.5, 0.25], zeroline: true },
-    yaxis: { title: { text: 'Imaginary Part Im(λ) [Swirl Frequency]' }, range: [-1.0, 1.0], zeroline: true },
+    title: {
+      text: 'Jacobian Eigenvalues in the Complex Plane (Re(λ) < 0 Always)',
+      x: 0.02,
+      xanchor: 'left'
+    },
+    xaxis: {
+      title: { text: 'Real Part Re(λ) [Decay Rate]' },
+      range: userBounds.xRange ?? defaultBounds.xRange,
+      zeroline: true
+    },
+    yaxis: {
+      title: { text: 'Imaginary Part Im(λ) [Swirl Frequency]' },
+      range: userBounds.yRange ?? defaultBounds.yRange,
+      zeroline: true
+    },
     shapes: [
+      // Infinite green tint across the stable left half-plane Re(λ) < 0
+      {
+        type: 'rect',
+        xref: 'x',
+        x0: -1e5,
+        x1: 0,
+        yref: 'paper',
+        y0: 0,
+        y1: 1,
+        fillcolor: 'rgba(22, 163, 74, 0.05)',
+        line: { width: 0 },
+        layer: 'below'
+      },
+      // Full-height stability boundary Re(λ) = 0
       {
         type: 'line',
         x0: 0,
         x1: 0,
-        y0: -1.0,
-        y1: 1.0,
+        yref: 'paper',
+        y0: 0,
+        y1: 1,
         line: { color: '#dc2626', width: 2, dash: 'dash' }
       }
     ],
     annotations: [
       {
-        x: -0.75,
-        y: 0.85,
+        xref: 'paper',
+        x: 0.03,
+        xanchor: 'left',
+        yref: 'paper',
+        y: 0.95,
         text: 'Asymptotically Stable Half-Plane (Re < 0)',
         showarrow: false,
         font: { color: '#15803d', size: 12 }
@@ -51,7 +97,7 @@
   });
 </script>
 
-<PlotlyChart {data} {layout} />
+<PlotlyChart {data} {layout} onRangeChange={(b) => (userBounds = b)} />
 
 {#if sim.stability}
   {@const [e1, e2] = sim.stability.eigenvalues}

@@ -1,20 +1,76 @@
 <script lang="ts">
   import type { Data, Layout } from 'plotly.js-dist-min';
   import { useSimContext } from '#lib/sim.svelte.ts';
-  import PlotlyChart from '#components/PlotlyChart.svelte';
+  import { calc_vector_field } from '#lib/wasm/rust_code.js';
+  import type { VectorFieldSample } from '#lib/types.ts';
+  import PlotlyChart, { type AxisBounds } from '#components/PlotlyChart.svelte';
 
   const sim = useSimContext();
+
+  let userBounds = $state<AxisBounds>({});
+
+  // Auto-frame both initial launch speed and terminal equilibrium
+  let defaultBounds = $derived.by(() => {
+    const eqX = sim.stability?.equilibrium.horizontal ?? 0;
+    const eqY = sim.stability?.equilibrium.vertical ?? -30;
+    const safeEqY = eqY !== null && Number.isFinite(eqY) ? eqY : -sim.speed0 * 1.5;
+
+    const maxV = Math.max(sim.speed0, Math.abs(eqX), Math.abs(safeEqY), 25);
+    const pad = maxV * 0.25;
+
+    return {
+      vxMin: Math.min(-10, eqX - pad),
+      vxMax: Math.max(35, sim.speed0 + pad, eqX + pad),
+      vyMin: Math.min(-35, safeEqY - pad, -sim.speed0 - pad),
+      vyMax: Math.max(20, sim.speed0 + pad)
+    };
+  });
+
+  let bounds = $derived({
+    vxMin: userBounds.xRange?.[0] ?? defaultBounds.vxMin,
+    vxMax: userBounds.xRange?.[1] ?? defaultBounds.vxMax,
+    vyMin: userBounds.yRange?.[0] ?? defaultBounds.vyMin,
+    vyMax: userBounds.yRange?.[1] ?? defaultBounds.vyMax
+  });
+
+  let paddedBounds = $derived.by(() => {
+    const padX = (bounds.vxMax - bounds.vxMin) * 0.25;
+    const padY = (bounds.vyMax - bounds.vyMin) * 0.25;
+    return {
+      vxMin: bounds.vxMin - padX,
+      vxMax: bounds.vxMax + padX,
+      vyMin: bounds.vyMin - padY,
+      vyMax: bounds.vyMax + padY
+    };
+  });
+
+  // Dynamically resample vector field for the current zoomed/panned window
+  let dynamicField = $derived<VectorFieldSample[]>(
+    sim.ready
+      ? (calc_vector_field(
+          sim.simInput,
+          paddedBounds.vxMin,
+          paddedBounds.vxMax,
+          paddedBounds.vyMin,
+          paddedBounds.vyMax,
+          20,
+          16
+        ) as VectorFieldSample[])
+      : []
+  );
 
   let data = $derived.by<Data[]>(() => {
     const traces: Data[] = [];
 
-    // 1. Background Vector Field Arrows (single null-separated trace for speed)
-    if (sim.field.length > 0) {
+    // 1. Background Vector Field Arrows (scaled to current viewport span)
+    if (dynamicField.length > 0) {
       const arrowX: (number | null)[] = [];
       const arrowY: (number | null)[] = [];
-      const scale = 1.6;
+      const spanX = Math.abs(bounds.vxMax - bounds.vxMin);
+      const spanY = Math.abs(bounds.vyMax - bounds.vyMin);
+      const scale = Math.min(spanX, spanY) * 0.036;
 
-      for (const sample of sim.field) {
+      for (const sample of dynamicField) {
         const vx = sample.velocity.horizontal;
         const vy = sample.velocity.vertical ?? 0;
         const dvx = sample.derivative.horizontal;
@@ -48,7 +104,7 @@
     }
 
     // 3. Actual Kick Segment (before ground impact)
-    if (sim.activeTraj) {
+    if (sim.activeTraj && sim.activeTraj.points.length > 0) {
       const pts = sim.activeTraj.points;
       traces.push({
         x: pts.map((p) => p.velocity.horizontal),
@@ -84,13 +140,25 @@
   });
 
   let layout = $derived<Partial<Layout>>({
-    title: { text: `Velocity Phase Portrait (β = ${sim.beta.toFixed(3)} s⁻¹)` },
-    xaxis: { title: { text: 'Horizontal Velocity vₓ (m/s)' }, range: [-10, 35], zeroline: true },
-    yaxis: { title: { text: 'Vertical Velocity vᵧ (m/s)' }, range: [-35, 20], zeroline: true }
+    title: {
+      text: `Velocity Phase Portrait (β = ${sim.beta.toFixed(3)} s⁻¹)`,
+      x: 0.02,
+      xanchor: 'left'
+    },
+    xaxis: {
+      title: { text: 'Horizontal Velocity vₓ (m/s)' },
+      range: [bounds.vxMin, bounds.vxMax],
+      zeroline: true
+    },
+    yaxis: {
+      title: { text: 'Vertical Velocity vᵧ (m/s)' },
+      range: [bounds.vyMin, bounds.vyMax],
+      zeroline: true
+    }
   });
 </script>
 
-<PlotlyChart {data} {layout} />
+<PlotlyChart {data} {layout} onRangeChange={(b) => (userBounds = b)} />
 
 <div class="summary-cards">
   <div class="card">
