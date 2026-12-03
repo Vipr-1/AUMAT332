@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - '**.tex'
+
 jobs:
   build_latex:
     runs-on: ubuntu-latest
@@ -13,26 +14,27 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
 
       - name: Get changed .tex files
         id: changed-tex
         uses: tj-actions/changed-files@v45
         with:
           files: |
-            **.tex
+            latex/**.tex
 
       - name: Compile changed LaTeX files
         if: steps.changed-tex.outputs.any_changed == 'true'
         uses: xu-cheng/latex-action@v3
         with:
           root_file: ${{ steps.changed-tex.outputs.all_changed_files }}
-          continue_on_error: true # Keeps compiling other files if one has a syntax error
+          args: -pdf -file-line-error -halt-on-error -interaction=nonstopmode -outdir=build
+          continue_on_error: true
 
       - name: Upload compiled PDFs as artifacts
         if: steps.changed-tex.outputs.any_changed == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: compiled-pdfs
-          path: "**/*.pdf"
+          path: "build/**/*.pdf"
           if-no-files-found: warn
