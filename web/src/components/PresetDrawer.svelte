@@ -1,6 +1,6 @@
 <script lang="ts">
   import { useSimContext } from '#lib/sim.svelte.ts';
-  import { BALL_PRESETS, ENVIRONMENT_PRESETS, SPIN_PRESETS } from '#lib/presets.ts';
+  import { BALL_PRESETS, ENVIRONMENT_PRESETS } from '#lib/presets.ts';
   import PresetSection from './PresetSection.svelte';
 
   interface Props {
@@ -12,15 +12,6 @@
   const sim = useSimContext();
 
   const approx = (a: number, b: number, tol = 1e-3) => Math.abs(a - b) < tol;
-
-  let activeSpinId = $derived(
-    SPIN_PRESETS.find(
-      (s) =>
-        approx(s.targetBeta, sim.beta, 0.005) &&
-        approx(s.speed0, sim.speed0, 0.1) &&
-        approx(s.angleDeg, sim.angleDeg, 0.1)
-    )?.id ?? null
-  );
 
   let activeBallId = $derived(
     BALL_PRESETS.find(
@@ -37,16 +28,6 @@
     )?.id ?? null
   );
 
-  function selectSpin(id: string) {
-    const preset = SPIN_PRESETS.find((s) => s.id === id);
-    if (!preset) return;
-    sim.speed0 = preset.speed0;
-    sim.angleDeg = preset.angleDeg;
-    // Convert target beta to rev/s using current ball + atmosphere spinS (fallback to 0 in vacuum)
-    sim.revPerSec =
-      sim.spinS > 1e-12 ? preset.targetBeta / (2.0 * Math.PI * sim.spinS) : 0.0;
-    mobileOpen = false;
-  }
 
   function selectBall(id: string) {
     const preset = BALL_PRESETS.find((b) => b.id === id);
@@ -101,18 +82,6 @@
   </div>
 
   <div class="drawer-body">
-    <PresetSection
-      title="Spin & Launch (Paper)"
-      items={SPIN_PRESETS.map((s) => ({
-        id: s.id,
-        name: s.name,
-        subtitle: s.subtitle,
-        meta: `β=${s.targetBeta >= 0 ? '+' : ''}${s.targetBeta.toFixed(2)}`
-      }))}
-      activeId={activeSpinId}
-      onSelect={selectSpin}
-    />
-
     <PresetSection
       title="Projectile / Ball"
       items={BALL_PRESETS.map((b) => ({

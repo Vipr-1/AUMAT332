@@ -1,4 +1,6 @@
 <script lang="ts">
+  import SliderInput from './SliderInput.svelte';
+
   interface Props {
     // Launch parameters
     speed0: number;
@@ -34,18 +36,8 @@
     stabilityKind
   }: Props = $props();
 
-  let showAdvanced = $state(false);
-
-  function applyPaperPreset(rps: number) {
-    speed0 = 26.0;
-    angleDeg = 25.0;
-    airDensity = 1.225;
-    dragCoeff = 0.25;
-    radius = 0.11;
-    mass = 0.43;
-    gravity = 9.81;
-    revPerSec = rps;
-  }
+  let showBallSection = $state(false);
+  let showEnvSection = $state(false);
 </script>
 
 <details class="controls-wrapper" open>
@@ -56,40 +48,26 @@
     </span>
   </summary>
 
+  <!-- 1. Primary Launch & Spin Controls (Always Visible) -->
+  <div class="section-block">
+    <div class="section-header">
+      <span class="section-title">Launch &amp; Spin</span>
+      <span class="section-hint">User-controlled initial kinematics</span>
+    </div>
 
-  <!-- Primary Launch & Spin Sliders -->
-  <div class="controls">
-    <label>
-      <span class="label-row">
-        <span>Launch Speed <em>v</em><sub>0</sub></span>
-        <strong>{speed0.toFixed(1)} m/s</strong>
-      </span>
-      <input type="range" min="5" max="45" step="0.5" bind:value={speed0} />
-    </label>
+    <div class="controls launch-grid">
+      <SliderInput bind:value={speed0} min={1} max={100} step={0.5} decimals={1} unit="m/s">
+        Launch Speed <em>v</em><sub>0</sub>
+      </SliderInput>
 
-    <label>
-      <span class="label-row">
-        <span>Launch Angle <em>θ</em><sub>0</sub></span>
-        <strong>{angleDeg.toFixed(1)}°</strong>
-      </span>
-      <input type="range" min="5" max="75" step="0.5" bind:value={angleDeg} />
-    </label>
+      <SliderInput bind:value={angleDeg} min={0} max={90} step={0.5} decimals={1} unit="°">
+        Launch Angle <em>θ</em><sub>0</sub>
+      </SliderInput>
 
-    <label>
-      <span class="label-row">
-        <span>Spin Rate <em>n</em></span>
-        <strong>{revPerSec.toFixed(2)} rev/s</strong>
-      </span>
-      <input type="range" min="-18" max="18" step="0.1" bind:value={revPerSec} />
-    </label>
-
-    <label>
-      <span class="label-row">
-        <span>Air Density <em>ρ</em></span>
-        <strong>{airDensity.toFixed(3)} kg/m³</strong>
-      </span>
-      <input type="range" min="0" max="2.0" step="0.025" bind:value={airDensity} />
-    </label>
+      <SliderInput bind:value={revPerSec} min={-50} max={50} step={0.1} decimals={2} unit="rev/s">
+        Spin Rate <em>n</em>
+      </SliderInput>
+    </div>
   </div>
 
   <!-- Live Wasm Calculated Constants Readout -->
@@ -117,48 +95,75 @@
     </div>
   </div>
 
-  <!-- Collapsible Ball & Environment Constants -->
-  <div class="advanced-toggle">
-    <button type="button" class="link-btn" onclick={() => (showAdvanced = !showAdvanced)}>
-      {showAdvanced ? '▾ Hide Ball & Gravity Constants' : '▸ Edit Ball & Gravity Constants (r, M, C_D, g)'}
+  <!-- 2. Advanced Section 1: Ball Specifications -->
+  <div class="advanced-section">
+    <button
+      type="button"
+      class="accordion-trigger"
+      aria-expanded={showBallSection}
+      onclick={() => (showBallSection = !showBallSection)}
+    >
+      <span class="accordion-title">
+        <span>{showBallSection ? '▾' : '▸'} Ball Specifications</span>
+        <span class="accordion-summary">
+          r = {radius.toFixed(3)} m · M = {mass < 0.1 ? `${(mass * 1000).toFixed(1)} g` : `${mass.toFixed(2)} kg`} · C<sub>D</sub> = {dragCoeff.toFixed(2)}
+        </span>
+      </span>
     </button>
+
+    {#if showBallSection}
+      <div class="controls ball-grid">
+        <SliderInput bind:value={radius} min={0.01} max={0.25} step={0.001} decimals={4} unit="m">
+          Radius <em>r</em>
+        </SliderInput>
+
+        <SliderInput
+          bind:value={mass}
+          min={0.002}
+          max={8.0}
+          step={0.005}
+          decimals={3}
+          unit="kg"
+          formatValue={(m) => (m < 0.1 ? `${(m * 1000).toFixed(1)} g` : `${m.toFixed(3)} kg`)}
+        >
+          Mass <em>M</em>
+        </SliderInput>
+
+        <SliderInput bind:value={dragCoeff} min={0.05} max={1.0} step={0.01} decimals={2}>
+          Drag Coeff <em>C</em><sub>D</sub>
+        </SliderInput>
+      </div>
+    {/if}
   </div>
 
-  {#if showAdvanced}
-    <div class="controls advanced-grid">
-      <label>
-        <span class="label-row">
-          <span>Radius <em>r</em></span>
-          <strong>{radius.toFixed(3)} m</strong>
+  <!-- 3. Advanced Section 2: Environment -->
+  <div class="advanced-section">
+    <button
+      type="button"
+      class="accordion-trigger"
+      aria-expanded={showEnvSection}
+      onclick={() => (showEnvSection = !showEnvSection)}
+    >
+      <span class="accordion-title">
+        <span>{showEnvSection ? '▾' : '▸'} Environment</span>
+        <span class="accordion-summary">
+          g = {gravity.toFixed(2)} m/s² · ρ = {airDensity.toFixed(3)} kg/m³
         </span>
-        <input type="range" min="0.03" max="0.25" step="0.005" bind:value={radius} />
-      </label>
+      </span>
+    </button>
 
-      <label>
-        <span class="label-row">
-          <span>Mass <em>M</em></span>
-          <strong>{mass.toFixed(2)} kg</strong>
-        </span>
-        <input type="range" min="0.05" max="1.5" step="0.01" bind:value={mass} />
-      </label>
+    {#if showEnvSection}
+      <div class="controls env-grid">
+        <SliderInput bind:value={gravity} min={0.5} max={25.0} step={0.01} decimals={2} unit="m/s²">
+          Gravity <em>g</em>
+        </SliderInput>
 
-      <label>
-        <span class="label-row">
-          <span>Drag Coeff <em>C</em><sub>D</sub></span>
-          <strong>{dragCoeff.toFixed(2)}</strong>
-        </span>
-        <input type="range" min="0.05" max="1.0" step="0.01" bind:value={dragCoeff} />
-      </label>
-
-      <label>
-        <span class="label-row">
-          <span>Gravity <em>g</em></span>
-          <strong>{gravity.toFixed(2)} m/s²</strong>
-        </span>
-        <input type="range" min="1.62" max="24.79" step="0.01" bind:value={gravity} />
-      </label>
-    </div>
-  {/if}
+        <SliderInput bind:value={airDensity} min={0} max={65.0} step={0.025} decimals={3} unit="kg/m³">
+          Air Density <em>ρ</em>
+        </SliderInput>
+      </div>
+    {/if}
+  </div>
 </details>
 
 <style>
@@ -180,6 +185,7 @@
     cursor: pointer;
     user-select: none;
     list-style: none;
+    border-bottom: 1px solid #e5e7eb;
   }
 
   .controls-summary::-webkit-details-marker {
@@ -195,33 +201,34 @@
     border-radius: 999px;
   }
 
-  .controls {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.85rem;
-    padding: 0.5rem 0.9rem 0.75rem;
+  .section-block {
+    padding: 0.75rem 0.9rem 0.5rem;
   }
 
-  label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    font-size: 0.85rem;
-    color: #374151;
-  }
-
-  .label-row {
+  .section-header {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
+    margin-bottom: 0.55rem;
   }
 
-  input[type='range'] {
-    width: 100%;
-    height: 32px;
-    margin: 0;
-    accent-color: #1d4ed8;
-    cursor: pointer;
+  .section-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #1e40af;
+  }
+
+  .section-hint {
+    font-size: 0.75rem;
+    color: #6b7280;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
   }
 
   .readout-strip {
@@ -231,7 +238,6 @@
     padding: 0.65rem 0.9rem;
     background: #f8fafc;
     border-top: 1px solid #e5e7eb;
-    border-bottom: 1px solid #e5e7eb;
   }
 
   .metric {
@@ -271,42 +277,74 @@
     color: #6b21a8;
   }
 
-  .advanced-toggle {
-    padding: 0.45rem 0.9rem;
+  .advanced-section {
+    border-top: 1px solid #e5e7eb;
   }
 
-  .link-btn {
-    background: none;
+  .accordion-trigger {
+    width: 100%;
+    padding: 0.6rem 0.9rem;
+    background: #fff;
     border: none;
-    padding: 0;
-    font-size: 0.8rem;
-    font-weight: 500;
-    color: #2563eb;
+    text-align: left;
     cursor: pointer;
+    transition: background-color 0.15s;
   }
 
-  .advanced-grid {
-    border-top: 1px dashed #e5e7eb;
-    padding-top: 0.65rem;
+  .accordion-trigger:hover {
+    background: #f9fafb;
+  }
+
+  .accordion-title {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #374151;
+  }
+
+  .accordion-summary {
+    font-family: ui-monospace, monospace;
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: #6b7280;
+  }
+
+  .ball-grid,
+  .env-grid {
+    padding: 0.25rem 0.9rem 0.85rem;
+    background: #fcfcfd;
   }
 
   @media (min-width: 768px) {
     .controls-summary {
       display: none;
     }
-    .controls {
-      grid-template-columns: repeat(4, 1fr);
-      padding: 0.75rem 1rem;
+    .section-block {
+      padding: 0.85rem 1rem 0.75rem;
+    }
+    .launch-grid,
+    .ball-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+    .env-grid {
+      grid-template-columns: repeat(2, 1fr);
       gap: 1.25rem;
     }
     .readout-strip {
       grid-template-columns: repeat(5, 1fr);
       padding: 0.65rem 1rem;
     }
-
-    .advanced-toggle {
-      padding-left: 1rem;
-      padding-right: 1rem;
+    .accordion-trigger {
+      padding: 0.65rem 1rem;
+    }
+    .ball-grid,
+    .env-grid {
+      padding: 0.35rem 1rem 0.9rem;
     }
   }
 </style>
