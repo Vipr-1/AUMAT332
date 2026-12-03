@@ -3,9 +3,9 @@ name: Build LaTeX PDF
 on:
   push:
     branches:
-      - main
+      - master
     paths:
-      - '**.tex'
+      - 'latex/**/*.tex'
 
 jobs:
   build_latex:
@@ -21,7 +21,7 @@ jobs:
         uses: tj-actions/changed-files@v45
         with:
           files: |
-            latex/**.tex
+            latex/**/*.tex
 
       - name: Compile changed LaTeX files
         if: steps.changed-tex.outputs.any_changed == 'true'
@@ -36,5 +36,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: compiled-pdfs
-          path: "build/**/*.pdf"
+          path: "latex/build/**/*.pdf"
           if-no-files-found: warn
