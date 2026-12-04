@@ -51,13 +51,13 @@
   {\Large\bfseries\color{navy} Fundamental Derivations for the Spinning Soccer Ball:\\[0.2em]
   Chain Rule, Jacobians, and Local Stability Analysis}\\[0.4em]
   {\normalsize Damon Pashko \quad $\cdot$ \quad Gilbert Otto \quad $\cdot$ \quad Shawn Inte}\\[0.2em]
-  {\small\color{muted} November 2026}
+  {\small\color{muted} December 4, 2026}
 \end{center}
 
 % ====================================================================
 \section{Governing Velocity System}
 % ====================================================================
-Let $x(t)$ and $y(t)$ denote horizontal distance and height, with velocity components $(v_x, v_y) = (\dot{x}, \dot{y})$ and speed $v = \sqrt{v_x^2 + v_y^2}$. Under gravity $g > 0$, quadratic drag with parameter $c = \frac{\rho C_D A}{2M} > 0$~\cite{taylor2005}, and constant spin parameter $\beta = s\omega = 2\pi s n$ (where $s = \frac{\rho A R}{2M}$)~\cite{nathan2008,goff2013}, Newton's second law decouples from position into an autonomous two-dimensional nonlinear velocity system:
+Let $x(t)$ and $y(t)$ denote horizontal distance and height, with velocity components $(v_x, v_y) = (\dot{x}, \dot{y})$ and speed $v = \sqrt{v_x^2 + v_y^2}$. Under gravity $g > 0$, quadratic drag with parameter $c = \frac{\rho C_D A}{2M} > 0$~\cite{taylor2005,demestre1990}, and constant spin parameter $\beta = s\omega = 2\pi s n$ (where $s = \frac{\rho A R}{2M}$)~\cite{nathan2008,goff2013}, Newton's second law decouples from position into an autonomous two-dimensional nonlinear velocity system:
 \begin{equation}\label{eq:full_ode}
   \dot{v}_x = f(v_x, v_y) = -c v v_x - \beta v_y, \qquad
   \dot{v}_y = h(v_x, v_y) = -g - c v v_y + \beta v_x.
@@ -223,7 +223,7 @@ giving the eigenvalues
 \begin{equation}\label{eq:eigs}
   \lambda_{\pm} = \frac{-3cV \pm \sqrt{c^2 V^2 - 4\beta^2}}{2}.
 \end{equation}
-Because $\operatorname{tr} J_* = -3cV < 0$ and $\det J_* = 2c^2 V^2 + \beta^2 > 0$ for every $\beta \in \mathbb{R}$, both eigenvalues always have strictly negative real part ($\operatorname{Re}(\lambda_\pm) < 0$). Therefore, the equilibrium is \textbf{locally asymptotically stable for all spin rates}.
+Because $\operatorname{tr} J_* = -3cV < 0$ and $\det J_* = 2c^2 V^2 + \beta^2 > 0$ for every $\beta \in \mathbb{R}$, both eigenvalues always have strictly negative real part ($\operatorname{Re}(\lambda_\pm) < 0$). Therefore, the equilibrium is \textbf{locally asymptotically stable for all spin rates}. For a complex pair $\lambda=a\pm bi$, Euler's formula gives $e^{(a+bi)t}=e^{at}(\cos bt+i\sin bt)$: the oscillating factor rotates the trajectory while $e^{at}$ with $a=-\tfrac32 cV<0$ shrinks each turn, so the velocity spirals inward.
 
 \subsection{Exact Critical Spin $\beta_c$ and Non-Bifurcation Proof}
 The transition from real to complex eigenvalues occurs when the discriminant vanishes:
@@ -257,14 +257,13 @@ Substituting $V^2$ back into $\beta_c^2 = \frac{1}{4}c^2 V^2$ yields the closed-
 Two structural remarks conclude the analysis:
 \begin{enumerate}
   \item \textbf{Single eigenvector at $|\beta| = \beta_c$:} A repeated eigenvalue $\lambda = -\frac{3}{2}cV$ has two independent eigenvectors only if $J_* = -\frac{3}{2}cV I$, which requires both off-diagonal entries of $J_*$ to vanish simultaneously. Since $(-cpq/V + \beta) - (-cpq/V - \beta) = 2\beta \neq 0$, this is impossible, confirming a defective (degenerate) node.
-  \item \textbf{Not a bifurcation:} A local equilibrium bifurcation (e.g., saddle-node or Hopf) requires the equilibrium to lose hyperbolicity—that is, at least one eigenvalue must cross the imaginary axis ($\operatorname{Re}(\lambda) = 0$)~\cite{kuznetsov}. Here, $\operatorname{Re}(\lambda_\pm) = -\frac{3}{2}cV < 0$ at $|\beta| = \beta_c$ and for all $\beta \in \mathbb{R}$. The node-to-spiral change is therefore a smooth topological transition along a single hyperbolic attracting branch, not a bifurcation.
+  \item \textbf{Not a bifurcation:} Since $\operatorname{Re}(\lambda_\pm) < 0$ for all $\beta \in \mathbb{R}$, perturbations always decay like $e^{\operatorname{Re}(\lambda)t}$, so the equilibrium never changes stability and no bifurcation occurs. The node-to-spiral change at $\beta_c$ only alters the local geometry of the approach.
 \end{enumerate}
 
 % ====================================================================
 \footnotesize
 \begin{thebibliography}{9}
 \setlength{\itemsep}{0pt}
-  \small
   \bibitem{strogatz2024}
   S.~H. Strogatz, \emph{Nonlinear Dynamics and Chaos}, 3rd ed. CRC Press / Routledge, 2024.
   \bibitem{taylor2005}
@@ -273,8 +272,8 @@ Two structural remarks conclude the analysis:
   A.~M. Nathan, ``The effect of spin on the flight of a baseball,'' \emph{American Journal of Physics}, vol.~76, no.~2, pp.~119--124, 2008.
   \bibitem{goff2013}
   J.~E. Goff, ``A review of recent research into aerodynamics of sport projectiles,'' \emph{Sports Engineering}, vol.~16, no.~3, pp.~137--154, 2013.
-  \bibitem{kuznetsov}
-  Y.~A. Kuznetsov, \emph{Elements of Applied Bifurcation Theory}, 2nd ed. Springer, 1998, Example~2.1.
+  \bibitem{demestre1990}
+  N.~de~Mestre, \emph{The Mathematics of Projectiles in Sport}. Cambridge University Press, 1990.
 \end{thebibliography}
 
 \end{document}
